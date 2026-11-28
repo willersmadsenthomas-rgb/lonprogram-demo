@@ -196,6 +196,42 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
 .lnkbtn{background:none;border:0;padding:0;color:var(--lp-accent-strong);text-decoration:underline;font:inherit;cursor:pointer}
 .rl{display:flex;flex-direction:column;gap:1px;padding:6px 0;border-top:1px solid var(--line)}.rl:first-of-type{border-top:0}
 .details a{color:var(--lp-accent-strong)}
+.calwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cw,.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cw span{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);font-weight:600;padding:8px 8px}
+.cd{position:relative;min-height:104px;border:0;border-top:1px solid var(--line);border-left:1px solid var(--line);background:var(--card);text-align:left;padding:6px 6px 10px;display:flex;flex-direction:column;gap:3px;color:var(--ink);font-size:13px}
+.cd:nth-child(7n+1){border-left:0}
+.cd.off{background:var(--soft)}
+.cd.we{background:#FBFCFE}
+.cd:hover{background:var(--lp-accent-soft)}
+.cd.sel{box-shadow:inset 0 0 0 2px var(--lp-accent-strong)}
+.cd .dn{font-weight:700;color:var(--head);font-size:13px;width:24px;height:24px;display:grid;place-items:center;border-radius:50%}
+.cd.today .dn{background:var(--lp-brand);color:#fff}
+.ev{display:block;font-size:12px;line-height:1.3;font-weight:600;color:var(--c);background:var(--cb);border-left:3px solid var(--d);border-radius:4px;padding:2px 5px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:anywhere}
+.cd .more{font-size:12px;color:var(--mute);font-weight:600}
+.cd .dots{display:none;gap:3px;flex-wrap:wrap}.cd .dots i{width:8px;height:8px;border-radius:50%}
+.rotbar{position:absolute;left:0;right:0;bottom:0;height:4px;background:#EA580C;opacity:.7}
+.chip .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lnkrow{background:none;border:0;border-top:1px solid var(--line);text-align:left;color:var(--ink);width:100%;padding:8px 0}
+.lnkrow:hover b{color:var(--lp-accent-strong)}
+.hb{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:3px 0}
+.hb .track{height:12px;background:var(--soft);border-radius:4px;overflow:hidden}.hb .track span{display:block;height:100%;border-radius:0 4px 4px 0}
+.hb b{color:var(--head);font-variant-numeric:tabular-nums;font-size:13px}
+.vb{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:190px;margin-top:12px;align-items:end;border-bottom:1px solid var(--lp-border-strong)}
+.vbc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative}
+.vbb{width:min(36px,80%);background:#1E3A55;border-radius:4px 4px 0 0;max-height:calc(100% - 22px)}
+.vbc:hover .vbb{background:var(--lp-accent-strong)}
+.vbv{font-size:12px;font-weight:700;color:var(--head);margin-bottom:4px;white-space:nowrap}
+.vbl{position:absolute;bottom:-22px;font-size:12px;color:var(--mute)}
+.intg .pill{white-space:normal;text-align:right;flex:none;max-width:55%}
+.intg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;margin-top:10px}
+.intg>div{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.rp{display:grid;grid-template-columns:290px minmax(0,1fr);gap:16px;align-items:start}
+.gi.on{border-color:var(--lp-accent-strong);background:var(--lp-accent-soft)}
+.toolbar select.rin{margin-left:6px}
+@media(max-width:1100px){.calwrap,.rp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.cd{min-height:58px;padding:4px}.cd .ev,.cd .more{display:none}.cd .dots{display:flex}.toolbar .chips{margin-left:0!important}}
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 
 .topbar .tabs{display:none}
@@ -294,7 +330,8 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
     <div class="appbody">
     <nav class="nav" id="nav" aria-label="Sidemenu">
      <button data-p="overblik" aria-current="true">Hjem</button>
-     <button class="mod-off" disabled>Kalender</button>
+     <button data-p="dashboard">Dashboard</button>
+     <button data-p="kalender">Kalender</button>
      <button class="mod-off" disabled>Personale</button>
      <div class="sec"><span>Løn</span><span aria-hidden="true">&#9662;</span></div>
      <button class="sub" data-p="medarbejdere">Medarbejdere</button>
@@ -311,7 +348,7 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
      <button class="sub" data-p="perioder">Lønperioder</button>
      <button class="sub" data-p="bogforing">Bogføring</button>
      <button class="mod-off" disabled>Projekter</button>
-     <button class="mod-off" disabled>Rapporter</button>
+     <button data-p="rapporter">Rapporter</button>
     </nav>
     <div class="main" id="page"></div>
     </div>
@@ -433,7 +470,139 @@ const EXPL={"overblik": "Hjem viser lønmodulets widgets: næste udbetaling, åb
 const hidden=new Set();let selEmp=null,chip='alle',q='';
 const ph=(t,sub,acts='')=>`${hidden.has(cur)?'':`<div class="explainer"><span>${EXPL[cur]}</span><button data-hideexp aria-label="Skjul forklaring">&times;</button></div>`}<div class="ph"><div><h2>${t}</h2><p>${sub}</p></div><div class="acts">${acts}</div></div>`;
 const ini=n=>n.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+/* ---------- DASHBOARD, KALENDER, RAPPORTER ---------- */
+Object.assign(EXPL,{dashboard:'Dashboard samler nøgletal for begge selskaber: lønsum, medarbejdere, fund fra AI-kontrollen, frister og status for integrationerne.',kalender:'Kalenderen viser lønudbetalinger, indberetninger og betalinger til myndigheder, helligdage i Danmark, Norge og Polen samt rotationer i Norge. Vælg en dag for at se detaljer.',rapporter:'Standardrapporter til løn, revision og myndigheder. Vælg en rapport, filtrér og se et udsnit. Eksport til PDF og Excel virker i det rigtige program.'});
+const TODAY='2026-11-28';
+const KT={pay:['Udbetaling','#14532D','#DCFCE7','#2F7A35'],rep:['Indberetning og betaling','#0C4A6E','#E0F2FE','#0F76BF'],exp:['Personale og udløb','#92400E','#FEF3C7','#D97706'],rot:['Rotation Norge','#9A3412','#FFEDD5','#EA580C'],hol:['Helligdag','#334155','#E2E8F0','#64748B']};
+const EV=[
+['2026-11-11','hol','Narodowe Święto Niepodległości','Helligdag i Polen'],
+['2026-11-16','rot','Rotation starter','Mikkel Sørensen og Piotr Kowalczyk, Vestvik Verft, Haugesund'],
+['2026-11-27','pay','Lønkørsel november beregnet','1. godkendelse givet kl. 16.42'],
+['2026-11-29','rot','Rotation slutter','Hjemrejse til Danmark'],
+['2026-11-30','pay','Løn for november udbetales','Danske Bank, 8 lønninger, 1 holdt tilbage'],
+['2026-11-30','rep','Forskudstræk til norsk skattetrekkskonto','Mikkel Sørensen og Piotr Kowalczyk'],
+['2026-12-01','exp','Mark Anthony Reyes starter','Scan Con Construction, svejser'],
+['2026-12-03','exp','Seneste dag for forlængelse, Joel Bautista','SIRI, fast track'],
+['2026-12-05','rep','A-melding for november','Skatteetaten via Maskinporten'],
+['2026-12-05','exp','HMS-kort udløber, Piotr Kowalczyk','Arbeidstilsynet'],
+['2026-12-08','exp','Kontraktlink udløber, Mark Anthony Reyes','WhatsApp, påmindelse sendt 27.11'],
+['2026-12-10','rep','eIndkomst for november','Skattestyrelsen, SFG'],
+['2026-12-10','rep','A-skat og AM-bidrag betales','Skattekontoen'],
+['2026-12-14','rot','Rotation starter','Mikkel Sørensen og Piotr Kowalczyk'],
+['2026-12-15','rep','Samlet Betaling, 4. kvartal','ATP, AUB, AES, Barsel.dk og finansieringsbidrag'],
+['2026-12-15','rep','ZUS DRA for november','Kun når det polske selskab er oprettet'],
+['2026-12-21','rep','PIT-4 forskud for november','Urząd Skarbowy, kun polsk selskab (20.12 er en søndag)'],
+['2026-12-23','rot','Rotation slutter, juleferie','Hjemrejse til Danmark'],
+['2026-12-24','hol','Juleaftensdag','Fridag i Danmark, helligdag i Polen'],
+['2026-12-25','hol','Juledag','Danmark, Norge og Polen'],
+['2026-12-26','hol','2. juledag','Danmark, Norge og Polen'],
+['2026-12-30','pay','Løn for december udbetales','Rykket frem, fordi bankerne holder lukket 31.12'],
+['2026-12-31','hol','Nytårsaftensdag','Bankerne holder lukket i Danmark'],
+['2027-01-01','hol','Nytårsdag','Danmark, Norge og Polen'],
+['2027-01-04','rot','Rotation starter','Mikkel Sørensen og Piotr Kowalczyk'],
+['2027-01-05','rep','A-melding for december','Skatteetaten via Maskinporten'],
+['2027-01-06','hol','Helligtrekonger (Trzech Króli)','Helligdag i Polen'],
+['2027-01-08','exp','Bestil norsk skattekort, Mikkel Sørensen','PAYE kan ikke bruges efter 183 dage'],
+['2027-01-11','rep','eIndkomst for december','Skattestyrelsen, SFG (10.01 er en søndag)'],
+['2027-01-11','rep','A-skat og AM-bidrag betales','Skattekontoen'],
+['2027-01-15','rep','Norsk forskudstræk, termin nov.–dec.','Skatteetaten, KID'],
+['2027-01-15','rep','ZUS DRA for december','Kun når det polske selskab er oprettet'],
+['2027-01-17','rot','Rotation slutter','Hjemrejse til Danmark'],
+['2027-01-20','rep','PIT-4 forskud for december','Urząd Skarbowy, kun polsk selskab'],
+['2027-01-29','pay','Løn for januar udbetales','31.01 er en søndag'],
+['2027-02-01','rot','Rotation starter','Mikkel Sørensen og Piotr Kowalczyk'],
+['2027-02-02','exp','Registreringsbevis, Andrei Popescu','SIRI'],
+['2027-02-05','rep','A-melding for januar','Skatteetaten via Maskinporten'],
+['2027-02-10','rep','eIndkomst for januar','Skattestyrelsen, SFG'],
+['2027-02-10','rep','A-skat og AM-bidrag betales','Skattekontoen'],
+['2027-02-14','rot','Rotation slutter','Hjemrejse til Danmark'],
+['2027-02-15','rep','ZUS DRA for januar','Kun når det polske selskab er oprettet'],
+['2027-02-22','rep','PIT-4 forskud for januar','Urząd Skarbowy (20.02 er en lørdag)'],
+['2027-02-26','pay','Løn for februar udbetales','28.02 er en søndag']];
+const ROT=[['2026-11-16','2026-11-29'],['2026-12-14','2026-12-23'],['2027-01-04','2027-01-17'],['2027-02-01','2027-02-14']];
+const MN=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+let calY=2026,calM=10,calSel=TODAY;const calF=new Set(Object.keys(KT));
+const pad=n=>String(n).padStart(2,'0');
+const isoD=(y,m,d)=>`${y}-${pad(m+1)}-${pad(d)}`;
+const dkD=s=>{const [y,m,d]=s.split('-');return `${d}.${m}.${y}`;};
+const longD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});};
+const evChip=(e,short)=>`<span class="ev" style="--c:${KT[e[1]][1]};--cb:${KT[e[1]][2]};--d:${KT[e[1]][3]}">${esc(e[2])}</span>`;
+function calView(){
+ const evs=EV.filter(e=>calF.has(e[1]));
+ const first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate(),lead=(first.getDay()+6)%7;
+ let cells='';for(let i=0;i<lead;i++)cells+='<div class="cd off" aria-hidden="true"></div>';
+ for(let d=1;d<=days;d++){const k=isoD(calY,calM,d),de=evs.filter(e=>e[0]===k),wd=(lead+d-1)%7,inRot=calF.has('rot')&&ROT.some(r=>k>=r[0]&&k<=r[1]);
+  cells+=`<button class="cd${wd>4?' we':''}${k===TODAY?' today':''}${k===calSel?' sel':''}" data-day="${k}" aria-label="${longD(k)}, ${de.length} begivenheder"><span class="dn">${d}</span>${de.slice(0,3).map(e=>evChip(e,true)).join('')}${de.length>3?`<span class="more">+${de.length-3} mere</span>`:''}<span class="dots">${de.map(e=>`<i style="background:${KT[e[1]][3]}"></i>`).join('')}</span>${inRot?'<span class="rotbar" title="Rotation i Norge"></span>':''}</button>`;}
+ const sel=evs.filter(e=>e[0]===calSel),up=evs.filter(e=>e[0]>=TODAY).slice(0,8);
+ const minOK=!(calY===2026&&calM===10),maxOK=!(calY===2027&&calM===1);
+ return `${ph('Kalender','Løn, indberetninger, helligdage og rotationer','<button class="btn ghost" data-caltoday>I dag</button>')}
+ <div class="toolbar"><button class="btn ghost" data-calnav="-1" ${minOK?'':'disabled'} aria-label="Forrige måned">&#8249;</button><b style="min-width:150px;text-align:center;color:var(--head);font-size:18px">${MN[calM][0].toUpperCase()+MN[calM].slice(1)} ${calY}</b><button class="btn ghost" data-calnav="1" ${maxOK?'':'disabled'} aria-label="Næste måned">&#8250;</button>
+ <span class="chips" style="margin-left:auto">${Object.entries(KT).map(([k,v])=>`<button class="chip" data-calf="${k}" aria-pressed="${calF.has(k)}"><i class="sw" style="background:${v[3]}"></i>${v[0]}</button>`).join('')}</span></div>
+ <div class="calwrap"><div class="cal"><div class="cw">${['Man','Tir','Ons','Tor','Fre','Lør','Søn'].map(d=>`<span>${d}</span>`).join('')}</div><div class="cg">${cells}</div></div>
+ <div class="details"><div class="dh"><span>${longD(calSel).replace(/^./,c=>c.toUpperCase())}</span></div>${sel.length?sel.map(e=>`<div class="card" style="border-left:4px solid ${KT[e[1]][3]}"><h4>${esc(e[2])}</h4><div class="small mute">${esc(e[3])}</div><div class="small" style="margin-top:4px">${KT[e[1]][0]}</div></div>`).join(''):'<p class="small mute" style="margin:0">Ingen begivenheder denne dag.</p>'}
+ ${ROT.some(r=>calSel>=r[0]&&calSel<=r[1])?'<div class="card" style="border-left:4px solid #EA580C"><h4>I Norge</h4><div class="small mute">Mikkel Sørensen og Piotr Kowalczyk arbejder på Vestvik Verft. Dagene tæller med i 183-dagesreglen.</div></div>':''}
+ <div class="dh" style="margin-top:6px"><span>Kommende</span></div>${up.map(e=>`<button class="rl lnkrow" data-day="${e[0]}"><span class="small"><b>${dkD(e[0]).slice(0,5)}</b> · ${esc(e[2])}</span><span class="small mute">${KT[e[1]][0]}</span></button>`).join('')}</div></div>`;
+}
+const MONTHS=['Jun','Jul','Aug','Sep','Okt','Nov'];
+function dashView(){
+ const run=inRun,gross=run.reduce((s,e)=>s+P[e.id].g,0),net=run.filter(e=>!e.held).reduce((s,e)=>s+P[e.id].net,0);
+ const of=open(),soon=EV.filter(e=>e[0]>=TODAY&&e[0]<='2026-12-12'&&(e[1]==='rep'||e[1]==='exp')).length;
+ const hist=[.86,.88,.93,.95,.97,1].map(f=>Math.round(gross*f/1000)*1000);hist[5]=gross;const hmax=Math.max(...hist);
+ const co=k=>{const es=run.filter(e=>e.co===k),g=es.reduce((s,e)=>s+P[e.id].g,0),pe=es.reduce((s,e)=>s+P[e.id].penEr,0),fe=es.reduce((s,e)=>s+P[e.id].ferie,0),fn=of.filter(f=>f.who&&E.find(e=>e.id===f.who).co===k).length,crit=of.filter(f=>f.who&&E.find(e=>e.id===f.who).co===k&&(f.p==='KRITISK'||f.p==='HØJ')).length;
+  return `<div class="panel co"><div class="row"><h3>${CO[k]}</h3>${crit?`<span class="pill h">${crit} haster</span>`:'<span class="pill k">I orden</span>'}</div><dl><dt>Medarbejdere</dt><dd>${es.length} i lønkørslen${E.some(e=>e.co===k&&e.notInRun)?' + 1 starter 01.12':''}</dd><dt>Bruttolønsum</dt><dd>${kr0(g)} kr.</dd><dt>Arbejdsgiverpension</dt><dd>${pe?kr0(pe)+' kr.':'Ingen ordning'}</dd><dt>Feriegodtgørelse</dt><dd>${kr0(fe)} kr.</dd><dt>I Norge</dt><dd>${es.filter(e=>e.no).length}</dd><dt>Åbne fund</dt><dd>${fn}</dd><dt>Næste udbetaling</dt><dd>Mandag 30.11.2026</dd></dl></div>`;};
+ const bars=(rows,max,col)=>rows.map(([l,v,c,lab])=>`<div class="hb" title="${esc(l)}: ${lab||v}"><span>${l}</span><span class="track"><span style="width:${Math.max(3,v/max*100)}%;background:${c||col}"></span></span><b>${lab||v}</b></div>`).join('');
+ const nat={};run.forEach(e=>nat[e.nat]=(nat[e.nat]||0)+1);
+ const pr=['KRITISK','HØJ','MIDDEL','LAV','AI'],pc={KRITISK:'#DC2626','HØJ':'#EA580C',MIDDEL:'#D97706',LAV:'#64748B',AI:'#0F76BF'};
+ const INT=[['LeanPoint (tid og stamdata)','a','Mangler API-nøgle'],['Danske Bank (betaling)','a','Mangler SFTP og PGP'],['Skattestyrelsen (eIndkomst)','a','Mangler SFG-aftale'],['Skatteetaten (a-melding)','a','Mangler Maskinporten'],['PensionDanmark','s','Mangler aftalenummer'],['e-conomic (bogføring)','a','Mangler adgang'],['Digital Post (lønsedler)','a','Mangler aftale'],['AI-kontrol','a','Mangler nøgle'],['Regelkontrol og revisionsspor','k','Klar']];
+ return `${ph('Dashboard','November 2026 · begge selskaber','<button class="btn ghost" data-go="rapporter">Rapporter</button>')}
+ <div class="figs"><div><b>${kr0(gross)}</b><span>kr. bruttolønsum november</span></div><div><b>${run.length}</b><span>medarbejdere i lønkørslen</span></div><div><b>${kr0(net)}</b><span>kr. netto til udbetaling 30.11</span></div><div><b>${of.length}</b><span>åbne fund, ${of.filter(f=>f.p==='KRITISK'||f.p==='HØJ').length} haster</span></div><div><b>${soon}</b><span>frister de næste 14 dage</span></div></div>
+ <div class="cols">${co('C')}${co('T')}</div>
+ <div class="cols">
+  <div class="panel"><h3>Bruttolønsum pr. måned</h3><p class="small mute" style="margin:4px 0 0">Begge selskaber, kr.</p><div class="vb" role="img" aria-label="Bruttolønsum fra juni til november">${hist.map((v,i)=>`<div class="vbc" title="${MONTHS[i]} 2026: ${kr0(v)} kr."><span class="vbv">${i===5||v===hmax?kr0(v/1000)+' t':''}</span><span class="vbb" style="height:${v/hmax*100}%"></span><span class="vbl">${MONTHS[i]}</span></div>`).join('')}</div></div>
+  <div class="panel"><h3>Medarbejdere</h3><p class="small mute" style="margin:8px 0 4px">Arbejdsland</p>${bars([['Danmark',run.filter(e=>!e.no).length],['Norge',run.filter(e=>e.no).length],['Polen',0,null,'0 (intet selskab endnu)']],run.length,'#1E3A55')}<p class="small mute" style="margin:12px 0 4px">Nationalitet</p>${bars(Object.entries(nat).map(([k,v])=>[NAT[k],v]),run.length,'#1E3A55')}</div>
+  <div class="panel"><h3>Fund fra AI-kontrollen</h3><p class="small mute" style="margin:8px 0 4px">Åbne fund pr. prioritet</p>${bars(pr.map(p=>[p==='AI'?'AI-observation':p[0]+p.slice(1).toLowerCase(),of.filter(f=>f.p===p).length,pc[p]]),Math.max(1,...pr.map(p=>of.filter(f=>f.p===p).length)))}<button class="btn ghost" data-go="kontrol" style="margin-top:12px">Se fund</button></div>
+ </div>
+ <div class="panel"><div class="row"><h3>Integrationer</h3><button class="btn ghost" data-go="integrationer">Opsæt</button></div><div class="intg">${INT.map(i=>`<div><span>${i[0]}</span><span class="pill ${i[1]}">${i[2]}</span></div>`).join('')}</div></div>`;
+}
+const RP=[
+ {id:'journal',t:'Lønjournal',d:'Alle lønarter pr. medarbejder for perioden'},
+ {id:'lonsum',t:'Lønsum pr. selskab og afdeling',d:'Bruttoløn, pension og ferie pr. fag'},
+ {id:'ferie',t:'Feriepengeafstemning',d:'Feriegodtgørelse mod indbetaling til FerieKonto'},
+ {id:'pension',t:'Pensionsafstemning',d:'Egen og arbejdsgivers andel mod PensionDanmark'},
+ {id:'indb',t:'Indberetningslog',d:'eIndkomst, a-melding og betalinger med kvittering'},
+ {id:'siri',t:'SIRI- og mindstelønskontrol',d:'Beløbsgrænse og overenskomstens mindstesats'},
+ {id:'rev',t:'Revisionsspor',d:'Hvem gjorde hvad og hvornår, med hash-kæde'},
+ {id:'norge',t:'Norge-udstationering',d:'Dage i Norge, A1, HMS-kort og PAYE'}];
+let rSel='journal',rCo='alle',rPer='nov',rQ='',rMsg='';
+const pDate=s=>s.split('.').reverse().join('-');
+function rRows(){
+ const lim=rPer==='nov'?'2026-11-30':'2026-10-31';
+ const es=inRun.filter(e=>pDate(e.start)<=lim&&(rCo==='alle'||e.co===rCo)&&(!rQ||e.n.toLowerCase().includes(rQ.toLowerCase())));
+ const k=v=>kr(v),sum=(a,f)=>a.reduce((s,x)=>s+f(x),0);
+ if(rSel==='journal'){const h=['Medarbejder','Selskab','Brutto','Pension','ATP','AM-bidrag','A-skat','PAYE (NO)','Netto'];const r=es.map(e=>{const p=P[e.id];return [e.n,CO[e.co],k(p.g),k(-p.pen),k(-p.atp),k(-p.am),k(-p.tax),k(-p.paye),k(p.net)]});r.push(['I alt','',k(sum(es,e=>P[e.id].g)),k(-sum(es,e=>P[e.id].pen)),k(-sum(es,e=>P[e.id].atp)),k(-sum(es,e=>P[e.id].am)),k(-sum(es,e=>P[e.id].tax)),k(-sum(es,e=>P[e.id].paye)),k(sum(es,e=>P[e.id].net))]);return [h,r,2];}
+ if(rSel==='lonsum'){const g={};es.forEach(e=>{const key=e.co+'|'+e.job;(g[key]=g[key]||[]).push(e)});const h=['Selskab','Afdeling (fag)','Antal','Bruttoløn','Arbejdsgiverpension','Feriegodtgørelse','Lønomkostning i alt'];const r=Object.entries(g).sort().map(([key,a])=>{const [c,j]=key.split('|'),gr=sum(a,e=>P[e.id].g),pe=sum(a,e=>P[e.id].penEr),fe=sum(a,e=>P[e.id].ferie);return [CO[c],j,a.length,kr0(gr),kr0(pe),kr0(fe),kr0(gr+pe+fe)]});const gr=sum(es,e=>P[e.id].g),pe=sum(es,e=>P[e.id].penEr),fe=sum(es,e=>P[e.id].ferie);r.push(['I alt','',es.length,kr0(gr),kr0(pe),kr0(fe),kr0(gr+pe+fe)]);return [h,r,2];}
+ if(rSel==='ferie'){const a=es.filter(e=>!e.month);const h=['Medarbejder','Selskab','Feriepengeberettiget løn','Feriegodtgørelse 12,5 %','Indbetalt FerieKonto','Difference'];const r=a.map(e=>[e.n,CO[e.co],k(P[e.id].g),k(P[e.id].ferie),k(P[e.id].ferie),'<span class="pill k">0,00</span>']);r.push(['I alt','',k(sum(a,e=>P[e.id].g)),k(sum(a,e=>P[e.id].ferie)),k(sum(a,e=>P[e.id].ferie)),'0,00']);return [h,r,2,'Månedslønnede holder ferie med løn og får ferietillæg, som afregnes ved ferieårets slutning.'];}
+ if(rSel==='pension'){const a=es.filter(e=>P[e.id].penEr);const h=['Medarbejder','Pensionsgrundlag','Egen andel 4 %','Arbejdsgiver 8 %','I alt','Afregnet PensionDanmark','Difference'];const r=a.map(e=>{const p=P[e.id];return [e.n,k(p.g),k(p.pen),k(p.penEr),k(p.pen+p.penEr),rPer==='nov'?'<span class="pill s">Afventer 30.11</span>':k(p.pen+p.penEr),rPer==='nov'?'':'0,00']});return [h,r,1,'Kun Scan Con Construction har pensionsordning. Aftalenummeret hos PensionDanmark mangler stadig.'];}
+ if(rSel==='indb'){const L=[['10.11.2026','Skattestyrelsen','eIndkomst','Oktober 2026','Begge','k','Modtaget','SKAT-7731940'],['10.11.2026','Skattekontoen','A-skat og AM-bidrag','Oktober 2026','Begge','k','Betalt','DB-24110931'],['05.11.2026','Skatteetaten','A-melding','Oktober 2026','T','k','Godkendt','AM-2026-10-55812'],['30.10.2026','Skatteetaten','Forskudstræk til skattetrekkskonto','Oktober 2026','T','k','Betalt','KID 0071839920'],['01.10.2026','Samlet Betaling','ATP m.fl. 3. kvartal','Q3 2026','Begge','k','Betalt','SB-Q3-118204'],['30.11.2026','Skatteetaten','Forskudstræk til skattetrekkskonto','November 2026','T','s','Planlagt',''],['05.12.2026','Skatteetaten','A-melding','November 2026','T','a','Kræver Maskinporten',''],['10.12.2026','Skattestyrelsen','eIndkomst','November 2026','Begge','a','Kræver SFG-aftale','']];const h=['Dato','Myndighed','Indberetning','Periode','Selskab','Status','Kvittering'];const r=L.filter(x=>rCo==='alle'||x[4]==='Begge'||x[4]===rCo).filter(x=>rPer==='nov'||x[3].startsWith('Oktober')||x[3].startsWith('Q3')).map(x=>[x[0],x[1],x[2],x[3],x[4]==='T'?CO.T:'Begge',`<span class="pill ${x[5]}">${x[6]}</span>`,x[7]?`<code>${x[7]}</code>`:'']);return [h,r,0];}
+ if(rSel==='siri'){const MIN={Elektriker:160,'VVS-montør':155,Smed:155,Svejser:155};const h=['Medarbejder','Ordning','Løn','Krav','Margin','Tilladelse til','Status'];const r=es.map(e=>{if(e.nat==='PH'){const m=e.month-46000;return [e.n,'SIRI beløbsordning',kr0(e.month)+' kr./md.','46.000 kr./md.',kr0(m)+' kr.',e.perm.match(/\d\d\.\d\d\.\d{4}/)?.[0]||'',m>=0?(e.id==='M004'?'<span class="pill h">Tilladelse udløber</span>':'<span class="pill k">Over grænsen</span>'):'<span class="pill a">Under grænsen</span>']}if(e.rate){const mn=MIN[e.job]||155,m=e.rate-mn;return [e.n,'Overenskomst (eksempelsats)',kr(e.rate)+' kr./t',kr(mn)+' kr./t',kr(m)+' kr./t',e.nat==='DK'?'Ikke krævet':'EU-borger',m>=0?'<span class="pill k">Over mindstesats</span>':'<span class="pill a">Under mindstesats</span>']}return null}).filter(Boolean);return [h,r,0,'Mindstesatserne er eksempler i demoen. I programmet hentes de fra de overenskomster, der gælder for selskabet.'];}
+ if(rSel==='rev'){const L=[['28.11.2026 06.00','AI-kontrol','Kørte daglig kontrol, 9 åbne fund','Lønkørsel nov. 2026','9c41e2'],['27.11.2026 16.42','Lønchef','Godkendte lønkørsel (1 af 2)','Lønkørsel nov. 2026','b7d03a'],['27.11.2026 14.05','Løn','Beregnede lønkørsel','Lønkørsel nov. 2026','41fa9e'],['26.11.2026 10.12','HR','Sendte kontrakt via WhatsApp','Mark Anthony Reyes','e2290c'],['25.11.2026 09.31','HR','Rettede kontonummer','Tomasz Zieliński','5ab8d1'],['24.11.2026 15.20','Projektleder Norge','Registrerede rotation 14.12–23.12','Vestvik Verft','0d6c77'],['20.11.2026 11.03','Admin','Tildelte rollen Revisor','Ekstern revisor','f81b42']];const h=['Tidspunkt','Bruger','Handling','Objekt','Hash'];const r=L.filter(x=>!rQ||x[3].toLowerCase().includes(rQ.toLowerCase())).map(x=>[x[0],x[1],x[2],x[3],`<code>${x[4]}…</code>`]);return [h,r,0,'Hver linje indeholder hashen af den forrige, så ændringer bagefter kan opdages.'];}
+ if(rSel==='norge'){const X={M001:['89','14.03.2027','A1 til 30.06.2027','31.08.2027','k'],M002:['76','02.04.2027','A1 til 31.03.2027','05.12.2026','h']};const a=es.filter(e=>e.no);const h=['Medarbejder','Arbejdssted','Dage i Norge 2026','183 dage nås','A1','HMS-kort udløber','PAYE nov.','Status'];const r=a.map(e=>{const x=X[e.id]||['','','','','k'];return [e.n,'Vestvik Verft, Haugesund',x[0],x[1],x[2],x[3],kr(P[e.id].paye),x[4]==='h'?'<span class="pill h">HMS-kort udløber</span>':'<span class="pill k">I orden</span>']});return [h,r,0,'Udsendelser fra Scan Con Teknikk er udlejning i Norge: norsk skat fra dag 1 og ligebehandling.'];}
+}
+function repView(){
+ const R=RP.find(r=>r.id===rSel),[h,rows,tot,note]=rRows();
+ return `${ph('Rapporter','Standardrapporter for løn, revision og myndigheder','')}
+ <div class="rp"><div class="glist">${RP.map(r=>`<button class="gi${r.id===rSel?' on':''}" data-rep="${r.id}" aria-pressed="${r.id===rSel}"><span class="gd o" aria-hidden="true" style="background:${r.id===rSel?'var(--lp-accent-strong)':''}">&#9638;</span><span><b>${r.t}</b><span class="small mute">${r.d}</span></span><span aria-hidden="true">&#8250;</span></button>`).join('')}</div>
+ <div class="scard" style="display:flex;flex-direction:column;gap:12px"><div class="row"><div><h3>${R.t}</h3><p class="small mute" style="margin:2px 0 0">${R.d}</p></div><div class="ph"><div class="acts"><button class="btn out" data-exp="PDF">Eksporter PDF</button><button class="btn out" data-exp="Excel">Eksporter Excel</button></div></div></div>
+ ${rMsg?`<div class="note" style="margin:0">${rMsg}</div>`:''}
+ <div class="toolbar"><label class="small">Selskab <select class="rin" style="width:auto;text-align:left" data-rco><option value="alle"${rCo==='alle'?' selected':''}>Begge selskaber</option><option value="C"${rCo==='C'?' selected':''}>${CO.C}</option><option value="T"${rCo==='T'?' selected':''}>${CO.T}</option></select></label>
+ <label class="small">Periode <select class="rin" style="width:auto;text-align:left" data-rper><option value="nov"${rPer==='nov'?' selected':''}>November 2026</option><option value="okt"${rPer==='okt'?' selected':''}>Oktober 2026</option></select></label>
+ <input id="rpq" type="search" placeholder="Søg" value="${esc(rQ)}" aria-label="Søg i rapporten"></div>
+ <div class="scroll"><table><thead><tr>${h.map((x,i)=>`<th${i>=tot&&tot?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map((r,ri)=>`<tr${tot&&ri===rows.length-1&&r[0]==='I alt'?' style="font-weight:700;border-top:2px solid var(--ink)"':''}>${r.map((c,i)=>`<td${i>=tot&&tot?' class="num"':''}>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="mute">Ingen rækker med de valgte filtre.</td></tr>`}</tbody></table></div>
+ <p class="small mute" style="margin:0">${note?note+' ':''}Udsnit af demodata. ${rows.filter(r=>r[0]!=='I alt').length} rækker.</p></div></div>`;
+}
+const XV={dashboard:dashView,kalender:calView,rapporter:repView};
 function views(p){
+ if(XV[p])return XV[p]();
  if(SPAGES[p])return setupView(p);
  if(p==='dokumenter')return docsView();
  if(p==='overblik'){
@@ -617,6 +786,17 @@ $('#page').addEventListener('click',e=>{
  const os=t.closest('[data-openslip]');if(os)return slip(os.dataset.openslip,null);
  const m=t.closest('[data-emp]');if(m){selEmp=selEmp===m.dataset.emp?null:m.dataset.emp;return show(cur);}
 });
+$('#page').addEventListener('click',e=>{
+ const t=e.target;
+ const d=t.closest('[data-day]');if(d){calSel=d.dataset.day;const [y,m]=calSel.split('-').map(Number);calY=y;calM=m-1;return show('kalender');}
+ const n=t.closest('[data-calnav]');if(n){calM+=+n.dataset.calnav;if(calM<0){calM=11;calY--;}if(calM>11){calM=0;calY++;}calSel=isoD(calY,calM,1);return show('kalender');}
+ if(t.closest('[data-caltoday]')){calY=2026;calM=10;calSel=TODAY;return show('kalender');}
+ const f=t.closest('[data-calf]');if(f){const k=f.dataset.calf;calF.has(k)?calF.delete(k):calF.add(k);return show('kalender');}
+ const r=t.closest('[data-rep]');if(r){rSel=r.dataset.rep;rMsg='';return show('rapporter');}
+ const x=t.closest('[data-exp]');if(x){const R=RP.find(r=>r.id===rSel);rMsg=`I demoen dannes ingen fil. I programmet hentes "${R.t}" som ${x.dataset.exp} med de valgte filtre.`;return show('rapporter');}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.rco!==undefined){rCo=t.value;show('rapporter');}if(t.dataset.rper!==undefined){rPer=t.value;show('rapporter');}});
+document.addEventListener('input',e=>{if(e.target.id==='rpq'){rQ=e.target.value;const pos=e.target.selectionStart;show('rapporter');const n=$('#rpq');n.focus();n.setSelectionRange(pos,pos);}});
 const layer=$('#layer');
 const close=()=>{layer.innerHTML='';};
 layer.addEventListener('click',e=>{if(e.target.classList.contains('drawer')||e.target.dataset.close!==undefined)close();const b=e.target.closest('[data-lang]');if(b)slip(b.dataset.id,b.dataset.lang);const s=e.target.closest('[data-openslip]');if(s)slip(s.dataset.openslip,null);});
