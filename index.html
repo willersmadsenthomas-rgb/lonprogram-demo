@@ -318,7 +318,7 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
     <div class="panel co"><h3>Scan Con Construction ApS</h3>
      <dl><dt>CVR</dt><dd>43244078</dd><dt>SE-nr.</dt><dd>43244078</dd><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>AP Pension (timelønnede) og Danica Pension (funktionærer), aftalenumre mangler</dd><dt>Barsel</dt><dd>DA Barsel</dd><dt>Hvem</dt><dd>Filippinske medarbejdere ansættes her. Egne opgaver i Norge som udsendelse.</dd><dt>Norge</dt><dd>Norsk filial (NUF), org.nr. 935 962 757, Ulsteinvik</dd><dt>Mangler</dt><dd>Overenskomst og pensionsaftalenumre</dd></dl></div>
     <div class="panel co"><h3>Scan Con Teknik ApS</h3>
-     <dl><dt>CVR</dt><dd>31154804</dd><dt>SE-nr.</dt><dd>31154804</dd><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>Ingen ordning. Bliver selskabet bundet af en overenskomst med pension, stopper lønkørslen med en FEJL.</dd><dt>Barsel</dt><dd>Barsel.dk</dd><dt>Hvem</dt><dd>Registreret bemanningsforetak i Norge: udsendelser er udlejning med norsk skat fra dag 1 og ligebehandling.</dd><dt>Norge</dt><dd>Norsk filial (NUF), org.nr. 815 880 382</dd><dt>Mangler</dt><dd>Overenskomst</dd></dl></div>
+     <dl><dt>CVR</dt><dd>31154804</dd><dt>SE-nr.</dt><dd>31154804</dd><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>Ingen ordning. Bliver selskabet bundet af en overenskomst med pension, stopper lønkørslen med en FEJL.</dd><dt>Barsel</dt><dd>Barsel.dk</dd><dt>Hvem</dt><dd>Registreret bemanningsforetak i Norge: udsendelser er udlejning med norsk skat fra dag 1 og ligebehandling.</dd><dt>Norge</dt><dd>Norsk filial (NUF), org.nr. 815 880 382</dd><dt>Overenskomst</dt><dd>Ingen overenskomst</dd><dt>Mangler</dt><dd>Intet</dd></dl></div>
     <div class="panel co"><h3>Job2Sea ApS</h3>
      <dl><dt>CVR</dt><dd>32475973</dd><dt>SE-nr.</dt><dd>32475973</dd><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>AP Pension (timelønnede) og Danica Pension (funktionærer), aftalenumre mangler</dd><dt>Overenskomst</dt><dd>TEKNIQ Industri/VVS</dd><dt>Barsel</dt><dd>Barsel.dk</dd><dt>Hvem</dt><dd>Montører og svejsere til skibe i danske havne.</dd><dt>Norge</dt><dd>Ingen norsk filial</dd><dt>Mangler</dt><dd>Pensionsaftalenumre</dd></dl></div>
    </div>
@@ -334,7 +334,7 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
     <li><b>Danske Bank:</b> SFTP-adgang, PGP-nøgler og konti i DKK, PLN og NOK</li>
     <li><b>Skattestyrelsen:</b> SFG-aftale til eIndkomst og virksomhedscertifikat</li>
     <li><b>Skatteetaten:</b> Maskinporten-klient til a-meldingen</li>
-    <li><b>Overenskomster:</b> TEKNIQ Industri/VVS er sat for Group og Job2Sea. Construction og Teknik mangler</li>
+    <li><b>Overenskomster:</b> TEKNIQ Industri/VVS for Group og Job2Sea, ingen for Teknik. Construction mangler</li>
     <li><b>Satser:</b> 77 regler har kilder, der ikke er slået op i originalteksten endnu</li>
     <li><b>Samlet Betaling 2026:</b> AUB, AES, Barsel.dk og finansieringsbidrag</li>
     <li><b>AP Pension, Danica Pension:</b> aftalenummer og filformat</li>
@@ -1067,7 +1067,7 @@ const G=[
  {id:'co_T',page:'selskaber',t:'Scan Con Teknik ApS',d:'Uden pensionsordning, bemanningsforetak i Norge',target:'src/payrun/companies.ts',f:[
   ['T_cvr','CVR-nr.','profile.registrationNumber',{req:1,ph:'8 cifre',v:'31154804'}],['T_se','SE-nr.','dk.seNumber',{req:1,ph:'8 cifre',v:'31154804',hint:'Samme som CVR-nr.'}],['T_pnr','P-nr. (standard)','dk.defaultPNumber',{ph:'10 cifre'}],
   ['T_size','Virksomhedsstørrelse','dk.size',{type:'select',o:['Små/mellemstore (frist den 10.)','Store (sidste bankdag)'],v:'Små/mellemstore (frist den 10.)'}],
-  ['T_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst','Ingen overenskomst'],hint:'Vælges en overenskomst med pension, beregnes pension alligevel, og lønkørslen giver FEJL indtil der er en ordning.'}],
+  ['T_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst','Ingen overenskomst'],v:'Ingen overenskomst',hint:'Vælges en overenskomst med pension, beregnes pension alligevel, og lønkørslen giver FEJL indtil der er en ordning.'}],
   ['T_pen','Pensionsordning','profile.features',{type:'select',o:['Ingen ordning','AP Pension (timelønnede) og Danica Pension (funktionærer)'],v:'Ingen ordning'}],
   ['T_barsel','Barselsfond','dk.barselFund',{type:'select',o:['DA Barsel','Barsel.dk'],v:'Barsel.dk'}],['T_ferie','Feriegodtgørelse for timelønnede','dk.hourlyHolidayScheme',{type:'select',o:['FerieKonto','Feriekasse'],v:'FerieKonto'}],
   ['T_no','Norge','posting.ts SCAN_CON_NORWAY_ENTITIES',{type:'select',o:['Bemanningsforetak (udlejning)','Udsendelse (egne opgaver)'],v:'Bemanningsforetak (udlejning)'}],
