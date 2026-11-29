@@ -233,6 +233,7 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
 @media(max-width:1100px){.calwrap,.rp{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.cd{min-height:58px;padding:4px}.cd .ev,.cd .more{display:none}.cd .dots{display:flex}.toolbar .chips{margin-left:0!important}}
 .bt .pill{white-space:normal}.bt td{padding:10px 8px}.bt th{padding:10px 8px}
+@media print{body *{visibility:hidden}.kprint,.kprint *{visibility:visible}.kprint{position:absolute;left:0;top:0;width:100%;padding:20px}.kprint .btn{display:none}}
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 
 .topbar .tabs{display:none}
@@ -637,6 +638,35 @@ function boligView(){
  <div class="panel"><h3>Flytning midt i en måned</h3><p class="small" style="margin-top:8px">Ramon Dela Cruz flytter fra Frederikshavn til Glostrup 04.01.2027. Januar deles efter dage: 3 dage i Frederikshavn (${kr(pr1)} kr.) og 28 dage i Glostrup (${kr(pr2)} kr.), i alt <b>${kr(pr1+pr2)} kr.</b> Bilaget sendes efter lønudbetalingen 29.01.2027.</p></div>`;
 }
 XV.bolig=boligView;
+/* ---------- BOGFØRINGSKLADDE ---------- */
+let kCo='C';
+function kladde(co){
+ const es=inRun.filter(e=>e.co===co),s=k=>Math.round(es.reduce((a,e)=>a+P[e.id][k],0)*100)/100,n=es.length;
+ const L=[['2210','Lønudgift (bruttoløn)','Bruttoløn',s('g'),0],['2240','Arbejdsgiverbidrag','ATP, arbejdsgiverandel',198*n,0],['2245','Pension (udgift)','Pension, arbejdsgiverandel 8 %',s('penEr'),0],['2250','Feriepenge og SH (udgift)','Feriegodtgørelse 12,5 %',s('ferie'),0],
+  ['7210','Skyldig nettoløn','Skyldig nettoløn',0,s('net')],['7220','Skyldig A-skat og AM-bidrag','A-skat og AM-bidrag',0,s('am')+s('tax')],['7230','Skyldig ATP','ATP, medarbejder og arbejdsgiver',0,297*n],['7240','Skyldig pension','PensionDanmark, egen og arbejdsgivers andel',0,s('pen')+s('penEr')],['7260','Skyldigt norsk forskudstræk','Forskudstrekk PAYE 25 %',0,s('paye')],['7250','Skyldig FerieKonto','Feriegodtgørelse 12,5 %',0,s('ferie')]].filter(l=>l[3]||l[4]);
+ const d=L.reduce((a,l)=>a+l[3],0),c=L.reduce((a,l)=>a+l[4],0);
+ return {L,d:Math.round(d*100)/100,c:Math.round(c*100)/100,bilag:'LK-2026-11-'+co,n};
+}
+function kTable(k){return `<table><thead><tr><th>Konto</th><th>Kontonavn</th><th>Tekst</th><th class="num">Debet</th><th class="num">Kredit</th></tr></thead><tbody>${k.L.map(l=>`<tr><td><code>${l[0]}</code></td><td>${l[1]}</td><td>${l[2]}</td><td class="num">${l[3]?kr(l[3]):''}</td><td class="num">${l[4]?kr(l[4]):''}</td></tr>`).join('')}<tr style="border-top:2px solid var(--ink)"><td></td><td><b>I alt</b></td><td></td><td class="num"><b>${kr(k.d)}</b></td><td class="num"><b>${kr(k.c)}</b></td></tr></tbody></table>`;}
+function kladdeHtml(){
+ if(run.status==='BEREGNET')return `<div class="panel"><div class="row"><h3>Bogføringskladde</h3><span class="pill l">Dannes efter godkendelse</span></div><p class="small mute" style="margin:8px 0 0">Når lønkørslen er godkendt af to personer, dannes en bogføringskladde pr. selskab som PDF og CSV til bogholderiet. Dinero er ikke sat op endnu.</p></div>`;
+ const k=kladde(kCo),ok=Math.abs(k.d-k.c)<0.005;
+ return `<div class="panel" id="kladde"><div class="row"><div><h3>Bogføringskladde ${k.bilag}</h3><p class="small mute" style="margin:2px 0 0">${CO[kCo]} · bilagsdato 30.11.2026 · ${k.n} medarbejdere · godkendt af lønchef og direktør</p></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn out" data-kpdf>Vis PDF</button><button class="btn out" data-kcsv>Hent CSV</button></div></div>
+ <div class="toolbar" style="margin:12px 0"><span class="chips">${['C','T'].map(c=>`<button class="chip" data-kco="${c}" aria-pressed="${c===kCo}">${CO[c]}</button>`).join('')}</span>${ok?'<span class="pill k">Balancerer</span>':'<span class="pill a">Balancerer ikke</span>'}<span class="pill s">Manuel kladde: Dinero er ikke sat op</span></div>
+ <div class="scroll">${kTable(k)}</div>
+ <p class="small mute" style="margin:10px 0 0">Kladden gives til bogholderiet, som bogfører den manuelt. Når Dinero er sat op under Opsætning → Bogføring, sendes det samme bilag automatisk som kladde i Dinero. Kontonumrene er standardkonti og bør erstattes med bogholderiets egne.</p></div>`;
+}
+function kCsv(){const k=kladde(kCo),f=v=>v?v.toFixed(2).replace('.',','):'';
+ const rows=[['Bilag','Dato','Konto','Kontonavn','Tekst','Medarbejder','Afdeling/projekt','Debet','Kredit','Valuta'],...k.L.map(l=>[k.bilag,'30-11-2026',l[0],l[1],l[2],'','',f(l[3]),f(l[4]),'DKK']),['','','','I alt','','','',f(k.d),f(k.c),'DKK']];
+ const csv='﻿'+rows.map(r=>r.join(';')).join('\r\n');
+ try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=`bogfoeringskladde-${k.bilag}.csv`;document.body.appendChild(a);a.click();a.remove();}catch(e){}
+}
+function kPdf(){const k=kladde(kCo);
+ layer.innerHTML=`<div class="drawer"><div class="kprint" style="width:min(860px,100%)"><div class="row"><h2 style="margin:0">Bogføringskladde</h2><span style="display:flex;gap:8px"><button class="btn" data-kprint>Udskriv eller gem som PDF</button><button class="btn ghost" data-close>Luk</button></span></div>
+ <dl class="kv" style="margin-top:14px"><dt>Selskab</dt><dd>${CO[kCo]} · CVR mangler</dd><dt>Bilag</dt><dd>${k.bilag}</dd><dt>Bilagsdato</dt><dd>30.11.2026</dd><dt>Lønkørsel</dt><dd>November 2026, udbetaling 30.11.2026</dd><dt>Godkendt af</dt><dd>Lønchef 27.11.2026 og direktør 28.11.2026</dd></dl>
+ <div class="scroll">${kTable(k)}</div><p class="small" style="margin-top:10px">${Math.abs(k.d-k.c)<0.005?'Kontrol: debet og kredit balancerer.':'Kontrol: bilaget balancerer ikke.'}</p>
+ <table style="margin-top:24px"><tbody><tr><td>Modtaget</td><td>________</td><td>Bogført</td><td>________</td><td>Afstemt</td><td>________</td></tr></tbody></table><p class="small mute">Bogholderiets initialer og dato</p></div></div>`;
+}
 function views(p){
  if(XV[p])return XV[p]();
  if(SPAGES[p])return setupView(p);
@@ -664,7 +694,7 @@ function views(p){
   <div class="steps">${S.map((s,j)=>`<span class="${j===i?'on':j<i?'done':''}">${j<i?'✓ ':''}${s}</span>`).join('')}</div>
   <p class="small mute" style="margin:0">Godkendelser: ${run.appr}/2${run.appr>=1?' (lønchef 27.11 kl. 16.42':''}${run.appr>=2?', direktør i dag)':')'}. Klik på en række for at se lønsedlen. Mark Anthony Reyes starter 01.12 og er ikke med.</p>
   <div class="scroll"><table class="stack"><thead><tr><th>Medarbejder</th><th class="num">Brutto</th><th class="num">Skat og bidrag</th><th class="num">Pension</th><th class="num">Netto</th><th>Betaling</th></tr></thead><tbody>${rows}<tr><td data-l=""><b>I alt (DKK)</b></td><td data-l="Brutto" class="num"><b>${kr(sum('g'))}</b></td><td data-l="Skat og bidrag" class="num"><b>${kr(sum('am')+sum('tax')+sum('paye')+sum('atp'))}</b></td><td data-l="Pension" class="num"><b>${kr(sum('pen'))}</b></td><td data-l="Netto" class="num"><b>${kr(sum('net'))}</b></td><td></td></tr></tbody></table></div>
-  ${run.status!=='BEREGNET'?`<div class="panel"><h3>Betalingsfiler til Danske Bank</h3><p class="small" style="margin-top:8px">Lønbatch DKK: 7 lønninger · Lønbatch PLN: 1 løn (Piotr Kowalczyk, sendes 2 bankdage før) · Holdt tilbage: Tomasz Zieliński (BANKKONTO_UGYLDIG) · Skat og bidrag går i separate batcher på fristerne. Godkendelsen gælder et SHA-256-hash af filens indhold.</p></div>`:''}`;}
+  ${run.status!=='BEREGNET'?`<div class="panel"><h3>Betalingsfiler til Danske Bank</h3><p class="small" style="margin-top:8px">Lønbatch DKK: 7 lønninger · Lønbatch PLN: 1 løn (Piotr Kowalczyk, sendes 2 bankdage før) · Holdt tilbage: Tomasz Zieliński (BANKKONTO_UGYLDIG) · Skat og bidrag går i separate batcher på fristerne. Godkendelsen gælder et SHA-256-hash af filens indhold.</p></div>`:''}${kladdeHtml()}`;}
  if(p==='kontrol'){
   return `${ph('Kontrol',open().length+' åbne fund, sorteret efter konsekvens og frist')}
   ${F.map(f=>{const k=f.code+f.who,e=E.find(x=>x.id===f.who);return `<div class="find ${acked.has(k)?'ack':''} ${f.c}" style="--c:var(--${f.c==='a'?'claret':f.c==='h'?'orange':f.c==='s'?'ochre':'mute'})"><div class="top"><span class="pill ${f.c}">${f.p==='AI'?'AI-observation':f.p}</span><code>${f.code}</code><span class="small mute">${f.sev}${f.frist?' · frist '+f.frist:''} · ${f.lvl}</span></div><div><b>${e?e.n+': ':''}</b>${f.txt}</div><div class="ai-t"><b>Claude:</b> ${f.ai}</div><div class="row" style="justify-content:flex-start"><button class="btn ghost" data-ack="${k}">${acked.has(k)?'Kvitteret':'Kvittér'}</button>${f.sev==='ADVARSEL'&&!acked.has(k)?`<button class="btn ghost" data-ack="${k}">Udsæt med begrundelse</button>`:''}</div></div>`;}).join('')}
@@ -715,6 +745,8 @@ const G=[
  {id:'ai',page:'integrationer',t:'Claude (AI-kontrol)',d:'Forklarer fund og skriver resumé; ser kun pseudonymer',target:'ANTHROPIC_API_KEY + ClaudeReviewer',f:[
   ['ai_key','API-nøgle','ANTHROPIC_API_KEY',{req:1,secret:1}],['ai_model','Model','ClaudeReviewer.model',{type:'select',o:['claude-opus-5-5','claude-sonnet-5-5'],v:'claude-opus-5-5'}],
   ['ai_dpa','Databehandleraftale godkendt','før produktion',{req:1,type:'select',o:['','Ja','Nej']}]]},
+ {id:'din',page:'bogforing',t:'Dinero',d:'Ikke sat op. Indtil da dannes en manuel bogføringskladde (PDF og CSV) for hver godkendt lønkørsel.',target:'oplysninger/dinero.json (src/accounting/dineroSetup.ts)',f:[
+  ['din_auth','Godkendelse','auth',{req:1,type:'select',o:['','API-nøgle','OAuth (client id og secret)']}],['din_org','Organisations-id','organizationId',{req:1,ph:'fra Dinero → Indstillinger'}],['din_key','API-nøgle','apiKey',{req:1,secret:1}],['din_book','Bogfør automatisk','autoBook',{type:'select',o:['Nej, læg som kladde','Ja']}]]},
  {id:'eco',page:'bogforing',t:'e-conomic',d:'Lønbilag bogføres automatisk',target:'EconomicConfig (src/accounting/economic.ts)',f:[
   ['eco_app','App secret token','appSecretToken',{req:1,secret:1}],['eco_grant','Agreement grant token','agreementGrantToken',{req:1,secret:1}],['eco_journal','Kassekladde nr.','journalNumber',{req:1,ph:'fx 3'}]]},
  {id:'kp',page:'bogforing',t:'Kontoplan',d:'Hvilken konto hver lønart bogføres på',target:'src/accounting/journal.ts',f:[
@@ -760,7 +792,7 @@ function dbJson(){const v=k=>VAL[k]||'';const sec='(hemmelighed: indsættes fra 
  return JSON.stringify({districtAgreementNumber:v('db_agr'),sftp:{host:v('db_host'),port:22,username:v('db_user'),privateKeyFile:v('db_ssh'),privateKeyPassphrase:sec,hostKeyFingerprint:v('db_fp'),outbox:'Outbox',inbox:'Inbox'},pgp:{privateKeyFile:v('db_pgp'),privateKeyPassphrase:sec,bankPublicKeyFile:v('db_bank')},uploadSuffix:'.xml.pgp',test:!v('db_test').startsWith('Nej'),
  accounts:[{id:'DK-LOEN-DKK',entity:'DK',iban:v('db_iban'),bic:'DABADKKK',currency:'DKK',country:'DK',purposes:['LOEN','MYNDIGHED']},{id:'DK-NOK',entity:'DK',iban:v('db_nok'),bic:'DABANO22',currency:'NOK',country:'NO',purposes:['LOEN','MYNDIGHED']},{id:'DK-SKATTETREKK',entity:'DK',iban:v('db_trekk'),bic:'DABANO22',currency:'NOK',country:'NO',purposes:['NO_SKATTETREKK']}]},null,2);}
 const SPAGES={guide:'Opsætningsguide',selskaber:'Selskaber',integrationer:'Integrationer og adgange',satser:'Satser og overenskomster',roller:'Roller og brugere',perioder:'Lønperioder og kontrol',bogforing:'Bogføring'};
-Object.assign(EXPL,{guide:'Opsætningsguiden viser, hvad der skal på plads før første rigtige lønkørsel. Grøn er klar, rød mangler. Klik på et punkt for at udfylde det.',selskaber:'Selskabsdata bruges på lønsedler, i eIndkomst, til pension og til Norge-reglerne. Felter med * skal udfyldes.',integrationer:'Adgange til banken, myndighederne og LeanPoint. Hemmeligheder som adgangskoder og nøgler vises aldrig igen, når de er gemt.',satser:'Alle satser har en gyldighedsdato og en kilde. En ændret sats gælder først, når en anden person har godkendt den.',roller:'Hvem der må hvad. Rettighederne kommer fra programmets rollemodel, og alle med adgang til løn skal bruge totrinslogin.',perioder:'Hvornår løn beregnes, udbetales og kontrolleres, og hvor ofte AI-kontrollen minder om åbne fund.',bogforing:'Lønbilaget bogføres i e-conomic. Hver lønart skal have en konto.'});
+Object.assign(EXPL,{guide:'Opsætningsguiden viser, hvad der skal på plads før første rigtige lønkørsel. Grøn er klar, rød mangler. Klik på et punkt for at udfylde det.',selskaber:'Selskabsdata bruges på lønsedler, i eIndkomst, til pension og til Norge-reglerne. Felter med * skal udfyldes.',integrationer:'Adgange til banken, myndighederne og LeanPoint. Hemmeligheder som adgangskoder og nøgler vises aldrig igen, når de er gemt.',satser:'Alle satser har en gyldighedsdato og en kilde. En ændret sats gælder først, når en anden person har godkendt den.',roller:'Hvem der må hvad. Rettighederne kommer fra programmets rollemodel, og alle med adgang til løn skal bruge totrinslogin.',perioder:'Hvornår løn beregnes, udbetales og kontrolleres, og hvor ofte AI-kontrollen minder om åbne fund.',bogforing:'Dinero er ikke sat op endnu. Indtil da dannes en bogføringskladde som PDF og CSV for hver godkendt lønkørsel, som bogholderiet bogfører manuelt. Hver lønart skal have en konto.'});
 function setupView(p){
  if(p==='guide'){const all=G.filter(g=>!g.opt),ok=all.filter(g=>gStat(g).done).length,pct=Math.round(ok/all.length*100);
   return `${ph('Opsætningsguide',`${ok} af ${all.length} områder er klar til drift`)}
@@ -839,7 +871,13 @@ $('#page').addEventListener('click',e=>{const t=e.target;
  if(t.closest('[data-bnew]')){bMsg='I programmet oprettes en ny lokation med navn, land og adresse. Satserne skal derefter godkendes af en anden person.';return show('bolig');}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.lr!==undefined){const r=LR[+t.dataset.lr],v=Number(String(t.value).replace(/\./g,'').replace(',','.'))||0;r[t.dataset.k]=v;r.appr='';r.pend='Ændret af Lønchef 28.11.2026';bMsg='';const y=window.scrollY;show('bolig');window.scrollTo(0,y);}});
+$('#page').addEventListener('click',e=>{const t=e.target;
+ const c=t.closest('[data-kco]');if(c){kCo=c.dataset.kco;const y=window.scrollY;show('loen');window.scrollTo(0,y);return;}
+ if(t.closest('[data-kcsv]'))return kCsv();
+ if(t.closest('[data-kpdf]'))return kPdf();
+});
 const layer=$('#layer');
+layer.addEventListener('click',e=>{if(e.target.closest('[data-kprint]'))window.print();});
 const close=()=>{layer.innerHTML='';};
 layer.addEventListener('click',e=>{if(e.target.classList.contains('drawer')||e.target.dataset.close!==undefined)close();const b=e.target.closest('[data-lang]');if(b)slip(b.dataset.id,b.dataset.lang);const s=e.target.closest('[data-openslip]');if(s)slip(s.dataset.openslip,null);});
 document.addEventListener('input',e=>{const t=e.target;if(t.id==='rq'||t.id==='dq'){if(t.id==='rq')rq=t.value;else dq=t.value;const id=t.id,pos=t.selectionStart;show(cur);const n=$('#'+id);n.focus();n.setSelectionRange(pos,pos);}});
