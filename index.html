@@ -235,6 +235,10 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
 .bt .pill{white-space:normal}.bt td{padding:10px 8px}.bt th{padding:10px 8px}
 @media print{body *{visibility:hidden}.kprint,.kprint *{visibility:visible}.kprint{position:absolute;left:0;top:0;width:100%;padding:20px}.kprint .btn{display:none}}
 .cos{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.cos{grid-template-columns:minmax(0,1fr)}}
+.shot{border:1px solid var(--lp-border-strong);border-radius:10px;overflow:hidden;background:var(--card);max-width:560px}
+.shotbar{display:flex;gap:6px;align-items:center;background:var(--soft);padding:8px 12px;font-size:12px;color:var(--mute)}
+.shotbar i{width:10px;height:10px;border-radius:50%;background:var(--lp-border-strong);display:inline-block}
+.shotbar span{margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 
 .topbar .tabs{display:none}
@@ -338,7 +342,7 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
     <nav class="nav" id="nav" aria-label="Sidemenu">
      <button data-p="overblik" aria-current="true">Hjem</button>
      <button data-p="dashboard">Dashboard</button>
-     <button data-p="kalender">Kalender</button>
+     <button data-p="kalender">Kalender</button><button data-p="onboarding">Ansættelser</button>
      <button class="mod-off" disabled>Personale</button>
      <div class="sec"><span>Løn</span><span aria-hidden="true">&#9662;</span></div>
      <button class="sub" data-p="medarbejdere">Medarbejdere</button>
@@ -647,6 +651,135 @@ function boligView(){
  <div class="panel"><h3>Flytning midt i en måned</h3><p class="small" style="margin-top:8px">Ramon Dela Cruz flytter fra Frederikshavn til Glostrup 04.01.2027. Januar deles efter dage: 3 dage i Frederikshavn (${kr(pr1)} kr.) og 28 dage i Glostrup (${kr(pr2)} kr.), i alt <b>${kr(pr1+pr2)} kr.</b> Bilaget sendes efter lønudbetalingen 29.01.2027.</p></div>`;
 }
 XV.bolig=boligView;
+/* ---------- ANSÆTTELSE AF FILIPPINSKE MEDARBEJDERE ---------- */
+EXPL.onboarding='Ansættelse af filippinske medarbejdere fra aftale til første løn. Programmet regner fristerne ud fra startdatoen, sender mails og papirer og kører portalerne, mens en person godkender MitID. Scan Con er certificeret til fast track, og jobskifte i Danmark er standardvejen.';
+const addD=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number);const t=new Date(Date.UTC(y,m-1,d+n));return t.toISOString().slice(0,10);};
+const RT={DK:'Jobskifte i Danmark',EU:'Jobskifte fra et andet EU-land',PH:'Ny fra Filippinerne'};
+const CHN={MAIL:'Mail',PORTALROBOT:'Robot + MitID',PORTAL_MANUEL:'Medarbejderens portal',WHATSAPP:'WhatsApp',FREMMOEDE:'Fremmøde',PROGRAM:'Programmet',BESLUTNING:'Beslutning'};
+const OGR=['Aftale','SIRI','DMW','Start','Løbende og Norge'];
+const OST=[
+ ['NUV_TILLADELSE','Aftale','Nuværende opholdskort og pas kontrolleret','Scan Con','BESLUTNING',-60,'DK EU'],
+ ['OPSIGELSE','Aftale','Opsigelse og sidste arbejdsdag hos nuværende arbejdsgiver aftalt','Medarbejder','BESLUTNING',-30,'DK EU'],
+ ['REKRUTTERINGSVEJ','Aftale','Rekrutteringsvej valgt: bureau (standard)','Scan Con','BESLUTNING',-120,'PH'],
+ ['SIRI_ORDNING','Aftale','SIRI-ordning valgt (fast track) og løn kontrolleret mod beløbsgrænsen','Programmet','PROGRAM',-100,'DK EU PH'],
+ ['KONTRAKT','Aftale','Kontrakt med DMW-tillæg og bilag om bolig og transport underskrevet','Medarbejder','WHATSAPP',-90,'DK EU PH'],
+ ['BOLIG','Aftale','Bolig klar med adresse til folkeregistrering','Scan Con','BESLUTNING',-14,'EU PH'],
+ ['SIRI_SAGSID_GEBYR','SIRI','Sagsbestillings-ID oprettet og gebyr betalt','Scan Con','PORTALROBOT',-35,'DK EU PH'],
+ ['SIRI_FULDMAGT','SIRI','Fuldmagt fra medarbejderen til Scan Con','Medarbejder','WHATSAPP',-35,'DK EU PH'],
+ ['SIRI_ANSOEGNING','SIRI','Ansøgning om opholds- og arbejdstilladelse indsendt','Scan Con','PORTALROBOT',-30,'DK EU PH'],
+ ['FAMILIE','SIRI','Tilbud om medfølgende familie','Medarbejder','WHATSAPP',-30,'DK EU PH'],
+ ['SIRI_BIOMETRI','SIRI','Biometri (foto og fingeraftryk)','Medarbejder','FREMMOEDE','bio','DK EU PH'],
+ ['SIRI_AFGOERELSE','SIRI','Tilladelse eller foreløbig arbejdstilladelse foreligger','Programmet','PROGRAM',-14,'DK EU PH'],
+ ['DMW_AKKREDITERING','DMW','Scan Con registreret som arbejdsgiver hos DMW','Bureau','MAIL',-110,'PH'],
+ ['PH_KONTRAKTVERIFIKATION','DMW','Kontrakt verificeret af Migrant Workers Office','Scan Con','MAIL',-60,'PH'],
+ ['PH_JOB_ORDER','DMW','Job order godkendt hos DMW','Bureau','PORTAL_MANUEL',-50,'PH'],
+ ['PH_PEOS','DMW','Pre-Employment Orientation Seminar (online)','Medarbejder','PORTAL_MANUEL',-60,'PH'],
+ ['PH_LAEGEUNDERSOEGELSE','DMW','Lægeundersøgelse på DMW-godkendt klinik','Medarbejder','FREMMOEDE',-45,'PH'],
+ ['PH_OWWA_FORSIKRING','DMW','OWWA, forsikring og Pag-IBIG, PhilHealth og SSS','Bureau','PORTAL_MANUEL',-14,'PH'],
+ ['PH_PDOS','DMW','Pre-Departure Orientation Seminar','Medarbejder','FREMMOEDE',-10,'PH'],
+ ['PH_OEC','DMW','Udrejsetilladelse (OEC / OFW Pass)','Medarbejder','PORTAL_MANUEL',-7,'PH'],
+ ['PH_MWO_NY_KONTRAKT','DMW','Ny kontrakt verificeret hos Migrant Workers Office (arbejdsgiverskifte)','Scan Con','MAIL',60,'DK EU'],
+ ['REJSE','Start','Flybillet bestilt og betalt af Scan Con','Scan Con','MAIL',-14,'PH'],
+ ['ANKOMSTGUIDE','Start','Ankomstguide sendt','Programmet','WHATSAPP',-7,'EU PH'],
+ ['SIKKERHED_INTRO','Start','Sikkerhedsintroduktion og certifikat for varmt arbejde','Scan Con','BESLUTNING',0,'DK EU PH'],
+ ['PERSONALEHAANDBOG','Start','Personalehåndbog læst og forstået','Medarbejder','WHATSAPP',0,'DK EU PH'],
+ ['CPR','Start','CPR-nummer hos International Citizen Service','Medarbejder','FREMMOEDE',5,'EU PH'],
+ ['SKATTEKORT','Start','Skattekort og trækprocent hentet','Programmet','PROGRAM',7,'DK EU PH'],
+ ['DANSK_KONTO','Start','Dansk bankkonto i eget navn','Medarbejder','FREMMOEDE',14,'EU PH'],
+ ['SUNDHEDSKORT_MITID','Start','Sundhedskort, MitID og Digital Post','Medarbejder','FREMMOEDE',30,'EU PH'],
+ ['UDMELDING_EU','Start','Udmelding i det tidligere land, ingen dobbelt skat og social sikring','Medarbejder','FREMMOEDE',30,'EU'],
+ ['SIRI_UNDERRETNING','Løbende og Norge','SIRI underrettes ved ændring af løn eller stilling og ved fratrædelse','Programmet','MAIL','loeb','DK EU PH'],
+ ['SIRI_FORLAENGELSE','Løbende og Norge','Forlængelse af tilladelsen, 90 dage før udløb','Scan Con','PORTALROBOT','forl','DK EU PH'],
+ ['NORGE','Løbende og Norge','Ved udsendelse til Norge: UDI-tilladelse og DMW-anmeldelse af nyt arbejdsland','Scan Con','MAIL','loeb','DK EU PH']];
+const OC=[
+ {id:'O1',n:'Jerome Santos',route:'DK',co:'C',job:'Svejser',month:47000,start:'2027-01-04',prev:'Nordhavn Stål A/S',prevLast:'2026-12-31',pass:'2027-04-15',permitTo:'2030-12-31',ok:'TEKNIQ Industri/VVS',mail:'jerome.santos@eksempel.dk',bio:null,
+  done:{NUV_TILLADELSE:'2026-11-10',OPSIGELSE:'2026-11-12',SIRI_ORDNING:'2026-11-12',KONTRAKT:'2026-11-17',SIRI_SAGSID_GEBYR:'2026-11-24',SIRI_FULDMAGT:'2026-11-24',SIRI_ANSOEGNING:'2026-11-25',FAMILIE:'2026-11-25'}},
+ {id:'O2',n:'Maria Clara Dizon',route:'EU',co:'C',job:'VVS-montør',month:45800,start:'2027-02-01',prev:'Instal-Bud Sp. z o.o., Polen',prevLast:'2027-02-05',pass:'2031-06-30',permitTo:'2030-12-31',ok:'TEKNIQ Industri/VVS',mail:'maria.dizon@eksempel.pl',bio:null,
+  done:{NUV_TILLADELSE:'2026-11-20'}},
+ {id:'O3',n:'Rodel Aquino',route:'PH',co:'J',job:'Skibsmontør',month:46500,start:'2027-04-05',prev:'',prevLast:'',pass:'2032-02-11',permitTo:'2031-04-04',ok:'',mail:'rodel.aquino@eksempel.ph',bureau:'PH-bureau (fiktivt)',bio:null,
+  done:{REKRUTTERINGSVEJ:'2026-11-15',DMW_AKKREDITERING:'2026-11-26'}}];
+const OMAIL=[
+ {c:'O1',to:'Jerome Santos <jerome.santos@eksempel.dk>',s:'Velkommen til Scan Con: papirer til din ansøgning',a:['SIRI-dokumentliste.pdf','Fuldmagt.pdf'],st:'sendt',t:'24.11.2026 10.15',nw:false},
+ {c:'O3',to:'PH-bureau (fiktivt) <jobs@bureau.eksempel.ph>',s:'Job order: Skibsmontør, Job2Sea ApS',a:['Job-order.pdf','Kontraktudkast.pdf'],st:'sendt',t:'26.11.2026 09.30',nw:false},
+ {c:'O1',to:'Migrant Workers Office <mwo@eksempel.ph>',s:'Verification of new employment contract: Jerome Santos',a:['Følgebrev-MWO.pdf','Kontrakt.pdf'],st:'afventer',t:'',nw:true},
+ {c:'O2',to:'Maria Clara Dizon <maria.dizon@eksempel.pl>',s:'Your move to Denmark: next steps',a:['SIRI-dokumentliste.pdf','Fuldmagt.pdf'],st:'afventer',t:'',nw:true}];
+let oSel='O1',oTab='trin',oMsg='',oNew=0;const PR={};
+const oCase=()=>OC.find(c=>c.id===oSel);
+function oSteps(c){
+ const ans=c.done.SIRI_ANSOEGNING;let prevOk={};
+ return OST.filter(s=>s[6].split(' ').includes(c.route)).map(s=>{
+  let dl=null;if(typeof s[5]==='number')dl=addD(c.start,s[0]==='KONTRAKT'&&c.route!=='PH'?-40:s[5]);else if(s[5]==='bio')dl=ans?addD(ans,14):addD(c.start,-16);else if(s[5]==='forl')dl=addD(c.permitTo,-90);
+  const d=c.done[s[0]];let st;
+  if(d)st='FAERDIG';else if(s[5]==='loeb')st='LOEBENDE';else if(dl&&dl<TODAY)st='FORSINKET';else st=prevOk[s[1]]===false?'AFVENTER':'KLAR';
+  if(s[5]==='forl'&&!c.done.SIRI_AFGOERELSE&&!d)st='AFVENTER';
+  if(!d&&s[5]!=='loeb')prevOk[s[1]]=false;
+  return {id:s[0],g:s[1],t:s[2],who:s[3]==='Bureau'&&c.route!=='PH'?'Scan Con':s[3],ch:s[0]==='SIRI_BIOMETRI'&&c.route==='PH'?'FREMMOEDE':s[4],dl,st,done:d};});
+}
+const SP={FAERDIG:['k','Færdig'],KLAR:['s','Klar'],AFVENTER:['l','Afventer'],FORSINKET:['a','Forsinket'],LOEBENDE:['l','Løbende']};
+function oWarn(c){const w=[];
+ if(c.pass<addD(c.start,180))w.push(['h',`Passet udløber ${dkD(c.pass)}, under 6 måneder efter start. Tilladelsen kan højst gives til passets udløb, så der skal søges nyt pas nu.`]);
+ if(c.prevLast&&c.prevLast>=c.start)w.push(['a',`Sidste arbejdsdag hos ${c.prev} er ${dkD(c.prevLast)}, men start hos Scan Con er ${dkD(c.start)}. Medarbejderen må ikke arbejde for begge på samme tid.`]);
+ if(c.month<46000)w.push(['a',`Lønnen ${kr0(c.month)} kr./md. er under beløbsgrænsen på 46.000 kr./md. SIRI giver afslag, hvis den ikke hæves før ansøgningen.`]);
+ if(!c.ok)w.push(['h',`Kontraktudkastet nævner ikke overenskomsten. ${CO[c.co]} følger TEKNIQ Industri/VVS.`]);
+ return w;}
+function oStart(c){const a=c.done.SIRI_ANSOEGNING,b=c.done.SIRI_BIOMETRI,ov=c.prevLast&&c.prevLast>=c.start;
+ if(a&&b&&!ov)return [true,`Fast track: ansøgningen er indsendt ${dkD(a)} og biometrien optaget ${dkD(b)}. ${c.n.split(' ')[0]} må arbejde fra ${dkD(c.start)}, mens SIRI behandler sagen.`];
+ const miss=[];if(!a)miss.push('ansøgningen er ikke indsendt');if(!b)miss.push(c.bio?`biometrien er booket ${c.bio.t}, men ikke optaget`:'der er ikke optaget biometri');if(ov)miss.push(`sidste arbejdsdag hos ${c.prev} ligger efter startdatoen`);
+ return [false,'Fast track kræver, at ansøgningen er indsendt og biometrien optaget. Lige nu: '+miss.join(', ')+'.'];}
+function oStepRow(c,s){
+ let act='';
+ if(s.id==='SIRI_BIOMETRI'&&!s.done){act=c.route==='PH'?'<span class="small mute">Tages på ambassaden i Manila. Medarbejderen får link og påmindelse.</span>':(c.bio?`<span class="small"><b>Booket ${c.bio.t}, ${c.bio.br}</b></span> <button class="btn ghost" data-obio>Markér som optaget</button>`:`<span class="small mute">Ingen tid booket. Første ledige tid på nærmeste SIRI-filial inden for 14 dage.</span> <button class="btn" data-obook>Book tid (robot)</button>`);}
+ else if(!s.done&&(s.st==='KLAR'||s.st==='FORSINKET')){if(s.ch==='PORTALROBOT')act='<button class="btn ghost" data-otab="portal">Kør i portalen</button>';else if(s.ch==='MAIL')act='<button class="btn ghost" data-otab="mail">Se udbakken</button>';else if(s.st!=='LOEBENDE')act=`<button class="btn ghost" data-odone="${s.id}">Markér færdig</button>`;}
+ return `<tr${s.id==='SIRI_BIOMETRI'?' style="background:var(--lp-accent-soft)"':''}><td data-l="Trin"><b>${s.t}</b>${s.done?`<span class="small mute" style="display:block">Færdig ${dkD(s.done)}</span>`:''}${act?`<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${act}</div>`:''}</td><td data-l="Frist">${s.dl?dkD(s.dl):'Løbende'}</td><td data-l="Hvem">${s.who}</td><td data-l="Kanal"><span class="pill l">${CHN[s.ch]}</span></td><td data-l="Status"><span class="pill ${SP[s.st][0]}">${SP[s.st][1]}</span></td></tr>`;}
+const ODOC=[['siri','SIRI-dokumentliste','Data og bilag til ansøgningen'],['mwo','Følgebrev til Migrant Workers Office','Anmodning om verifikation af kontrakten'],['fuld','Fuldmagt til SIRI','Medarbejderen giver Scan Con lov til at søge'],['guide','Ankomstguide','På engelsk: bolig, CPR, bank, MitID, sikkerhed'],['hr','HR-tjekliste','Alle trin med frister']];
+function oDocBody(c,k){const ss=oSteps(c);
+ if(k==='siri')return `<h3>Fast track: ${c.n}</h3><dl class="kv"><dt>Arbejdsgiver</dt><dd>${CO[c.co]}</dd><dt>Stilling</dt><dd>${c.job}</dd><dt>Løn</dt><dd>${kr0(c.month)} kr./md.</dd><dt>Startdato</dt><dd>${dkD(c.start)}</dd><dt>Ordning</dt><dd>Fast track, beløbsspor</dd><dt>Overenskomst</dt><dd>${c.ok||'Mangler'}</dd></dl><p><b>Bilag</b></p><ul><li>Pas, alle sider med stempler</li><li>Underskrevet kontrakt med DMW-tillæg</li><li>Fuldmagt fra medarbejderen</li>${c.route!=='PH'?'<li>Nuværende opholdskort</li>':''}<li>Kvittering for gebyr</li><li>Eksamens- og svendebeviser</li></ul>`;
+ if(k==='mwo')return `<p>To: Migrant Workers Office</p><p>Re: ${c.route==='PH'?'Verification of employment contract':'Verification of new employment contract (change of employer)'}, ${c.n}</p><p>Scan Con kindly requests verification of the enclosed contract between ${CO[c.co]} and ${c.n} as ${c.job}, monthly salary DKK ${kr0(c.month)}, start ${dkD(c.start)}.${c.prev?' Previous employer: '+c.prev+'.':''}</p><p>Enclosed: contract with DMW addendum, copy of passport, copy of residence permit.</p><p>Sent from onboarding@scan-con.dk</p>`;
+ if(k==='fuld')return `<p>I, ${c.n}, authorise ${CO[c.co]} to submit my application for a residence and work permit (fast track) to SIRI and to receive letters about the case on my behalf.</p><p>Jeg, ${c.n}, giver ${CO[c.co]} fuldmagt til at søge opholds- og arbejdstilladelse (fast track) hos SIRI og modtage breve i sagen.</p><p style="margin-top:30px">Date / dato: __________ &nbsp; Signature / underskrift: ____________________</p>`;
+ if(k==='guide')return `<h3>Welcome to Denmark, ${c.n.split(' ')[0]}</h3><p><b>Before you start ${dkD(c.start)}</b>: bring your passport, residence card and signed contract. Biometrics must be taken within 14 days of the application.</p><p><b>First weeks</b>: CPR number at International Citizen Service, Danish bank account in your own name, MitID and health card. Your salary is always paid in full to your Danish account. Rent and transport are invoiced separately after payday.</p><p><b>Safety</b>: introduction and hot work certificate on day one.</p><p><b>Contact</b>: HR, onboarding@scan-con.dk, or WhatsApp.</p>`;
+ return `<table><thead><tr><th>Trin</th><th>Frist</th><th>Hvem</th><th>Status</th></tr></thead><tbody>${ss.map(s=>`<tr><td>${s.t}</td><td>${s.dl?dkD(s.dl):'Løbende'}</td><td>${s.who}</td><td>${SP[s.st][1]}</td></tr>`).join('')}</tbody></table>`;}
+function oDocView(k){const c=oCase(),d=ODOC.find(x=>x[0]===k);
+ layer.innerHTML=`<div class="drawer"><div class="kprint" style="width:min(820px,100%)"><div class="row"><h2 style="margin:0">${d[1]}</h2><span style="display:flex;gap:8px"><button class="btn" data-kprint>Udskriv eller gem som PDF</button><button class="btn ghost" data-close>Luk</button></span></div><p class="small mute">${c.n} · ${CO[c.co]} · dannet ${dkD(TODAY)}</p><div class="scroll">${oDocBody(c,k)}</div></div></div>`;}
+function oPortal(c){
+ const tgt=!c.done.SIRI_SAGSID_GEBYR?['SIRI_SAGSID_GEBYR','nyidanmark.dk: sagsbestillings-ID og gebyr']:!c.done.SIRI_ANSOEGNING?['SIRI_ANSOEGNING','nyidanmark.dk: fast track-ansøgning, virksomhedens del']:(!c.bio&&!c.done.SIRI_BIOMETRI&&c.route!=='PH')?['BIO','SIRI: book tid til biometri']:null;
+ if(!tgt)return `<div class="panel"><h3>Portalkørsel</h3><p class="small mute" style="margin-top:8px">Der er ingen portaltrin klar for ${c.n} lige nu.${c.route==='PH'?' DMW Online og OFW Pass er medarbejderens egen konto, så robotten logger ikke ind der.':''}</p></div>`;
+ const st=PR[c.id]||'idle',S=[['idle','Start'],['mitid','Venter på MitID'],['filled','Udfyldt'],['sent','Sendt']],i=S.findIndex(x=>x[0]===st);
+ const F=tgt[0]==='BIO'?[['Sagsbestillings-ID','FT1-2026-114233'],['Navn',c.n],['Filial','SIRI Aarhus'],['Tid','03.12.2026 kl. 10.20']]:tgt[0]==='SIRI_SAGSID_GEBYR'?[['Arbejdsgiver',CO[c.co]],['Ordning','Fast track, beløbsspor'],['Ansøger',c.n],['Gebyr','Betales af personen ved skærmen']]:[['Arbejdsgiver',CO[c.co]],['Stilling',c.job],['Løn',kr0(c.month)+' kr./md.'],['Startdato',dkD(c.start)],['Bilag','Kontrakt, fuldmagt, pas']];
+ return `<div class="panel"><div class="row"><h3>Bemandet portalkørsel: ${tgt[1]}</h3><span class="small mute">En person sidder ved skærmen og godkender MitID og indsendelse. Login automatiseres aldrig.</span></div>
+ <div class="steps" style="margin:12px 0">${S.map((s,j)=>`<span class="${j===i?'on':j<i?'done':''}">${j<i?'✓ ':''}${s[1]}</span>`).join('')}</div>
+ ${st==='idle'?`<button class="btn" data-oport="mitid">Start bemandet kørsel</button>`:''}
+ ${st==='mitid'?`<div class="note" style="margin:0">Robotten har åbnet portalen. Godkend login med MitID Erhverv på din telefon.</div><button class="btn" data-oport="filled" style="margin-top:10px">MitID er godkendt</button>`:''}
+ ${st==='filled'||st==='sent'?`<div class="shot"><div class="shotbar"><i></i><i></i><i></i><span>${tgt[0]==='BIO'?'siri.dk/book-biometri':'nyidanmark.dk/fast-track'}</span></div><div style="padding:14px">${F.map(f=>`<div class="fld" style="margin-bottom:8px"><label>${f[0]}</label><input value="${esc(f[1])}" readonly></div>`).join('')}<p class="small mute">Skærmbillede taget ${dkD(TODAY)} af robotten, gemt i sagen.</p></div></div>`:''}
+ ${st==='filled'?`<button class="btn" data-oport="sent" style="margin-top:10px">Send</button>`:''}
+ ${st==='sent'?`<p class="small" style="margin-top:10px"><span class="pill k">Indsendt</span> Kvittering gemt i sagen.</p>`:''}</div>`;}
+function onbView(){
+ const c=oCase(),ss=oSteps(c),w=oWarn(c),[ok,why]=oStart(c),late=ss.filter(s=>s.st==='FORSINKET').length;
+ const tabs=[['trin','Trin'],['docs','Dokumenter'],['mail','Udbakke og maillog'],['portal','Portalkørsel']];
+ let body='';
+ if(oTab==='trin')body=OGR.map(g=>{const gs=ss.filter(s=>s.g===g);if(!gs.length)return '';return `<div class="scroll"><table class="stack"><thead><tr><th>${g}</th><th>Frist</th><th>Hvem</th><th>Kanal</th><th>Status</th></tr></thead><tbody>${gs.map(s=>oStepRow(c,s)).join('')}</tbody></table></div>`;}).join('')
+  +`<div class="panel"><h3>Løbende pligter</h3><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>SIRI underrettes inden 14 dage, hvis løn, stilling eller arbejdssted ændres, og ved fratrædelse. Det er et krav i fast track-certificeringen.</li><li>Forlængelse søges 90 dage før tilladelsen udløber ${dkD(c.permitTo)}, dvs. senest ${dkD(addD(c.permitTo,-90))}.</li><li>Fuld løn til dansk konto uden modregning. Bolig og transport opkræves separat.</li><li>Før udsendelse til Norge: UDI-tilladelse og anmeldelse af nyt arbejdsland til DMW.</li></ul></div>`;
+ if(oTab==='docs')body=`<div class="glist">${ODOC.map(d=>`<button class="gi" data-odoc="${d[0]}"><span class="gd o" aria-hidden="true">&#9638;</span><span><b>${d[1]}</b><span class="small mute">${d[2]}</span></span><span class="small" style="color:var(--lp-accent-strong);font-weight:700">Vis PDF</span></button>`).join('')}</div>`;
+ if(oTab==='mail')body=`<div class="note" style="margin:0">Afsender <b>onboarding@scan-con.dk</b>, sendt via Scan Cons egen Exchange (SMTP med TLS). Første mail til en ny modtager skal godkendes. SIRI, Skattestyrelsen, Virk, UDI og DMW Online får aldrig mail; de går via portal eller fremmøde.</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Modtager</th><th>Emne</th><th>Vedhæftet</th><th>Status</th></tr></thead><tbody>${OMAIL.map((m,i)=>`<tr${m.c===oSel?' style="background:var(--lp-accent-soft)"':''}><td data-l="Modtager">${esc(m.to)}<span class="small mute" style="display:block">${OC.find(x=>x.id===m.c).n}</span></td><td data-l="Emne">${esc(m.s)}</td><td data-l="Vedhæftet" class="small">${m.a.join('<br>')}</td><td data-l="Status">${m.st==='sendt'?`<span class="pill k">Sendt ${m.t}</span>`:`<span class="pill s">Ny modtager: afventer godkendelse</span><div style="margin-top:6px"><button class="btn" data-omail="${i}">Godkend og send</button></div>`}</td></tr>`).join('')}</tbody></table></div>`;
+ if(oTab==='portal')body=oPortal(c);
+ return `${ph('Ansættelser','Filippinske medarbejdere · fast track · '+OC.length+' sager','<button class="btn" data-onew>+ Ny ansættelse</button>')}
+ ${oMsg?`<div class="note" style="margin:0">${oMsg}</div>`:''}
+ <div class="chips">${OC.map(x=>`<button class="chip" data-ocase="${x.id}" aria-pressed="${x.id===oSel}">${x.n} · ${dkD(x.start).slice(0,5)}</button>`).join('')}</div>
+ <div class="cols"><div class="panel"><h3>${c.n}</h3><dl class="kv"><dt>Selskab</dt><dd>${CO[c.co]}</dd><dt>Stilling</dt><dd>${c.job}, ${kr0(c.month)} kr./md.</dd><dt>Start</dt><dd>${dkD(c.start)}</dd>${c.prev?`<dt>Nu ansat hos</dt><dd>${c.prev}, sidste dag ${dkD(c.prevLast)}</dd>`:`<dt>Rekruttering</dt><dd>${c.bureau||'Bureau'}</dd>`}<dt>Pas udløber</dt><dd>${dkD(c.pass)}</dd></dl>
+  <p class="small mute" style="margin:6px 0 4px">Ansættelsesvej</p><div class="chips">${Object.entries(RT).map(([k,l])=>`<button class="chip" data-oroute="${k}" aria-pressed="${k===c.route}">${l}${k==='DK'?' (standard)':''}</button>`).join('')}</div></div>
+  <div class="panel" style="border:2px solid ${ok?'var(--lp-accent-strong)':'#DC2626'}"><div class="row"><h3>Må starte?</h3><span class="pill ${ok?'k':'a'}" style="font-size:16px">${ok?'Ja':'Nej'}</span></div><p style="margin-top:8px">${why}</p>${late?`<p class="small" style="color:#B91C1C;font-weight:700;margin:0">${late} trin er forsinket.</p>`:''}</div></div>
+ ${w.length?`<div class="glist">${w.map(x=>`<div class="find" style="padding:10px 14px"><div class="top"><span class="pill ${x[0]}">${x[0]==='a'?'Fejl':'Advarsel'}</span><span>${x[1]}</span></div></div>`).join('')}</div>`:''}
+ <div class="toolbar">${tabs.map(([k,l])=>`<button class="chip" data-otab="${k}" aria-pressed="${k===oTab}">${l}</button>`).join('')}</div>
+ ${body}`;
+}
+XV.onboarding=onbView;
+F.push(
+ {p:'HØJ',c:'h',code:'ONBOARDING_OVERLAP',sev:'FEJL',who:null,frist:'01.02.2027',lvl:'HR',txt:'Maria Clara Dizon: sidste arbejdsdag hos den polske arbejdsgiver er 05.02.2027, men start hos Scan Con er 01.02.2027.',ai:'Hun må ikke arbejde for to arbejdsgivere på samme tid. Flyt starten til 08.02.2027, eller aftal en tidligere fratrædelse med den polske arbejdsgiver, før ansøgningen sendes.'},
+ {p:'HØJ',c:'h',code:'ONBOARDING_LOEN_UNDER_GRAENSE',sev:'FEJL',who:null,frist:'03.01.2027',lvl:'Lønchef',txt:'Maria Clara Dizon: kontraktlønnen 45.800 kr./md. er under beløbsgrænsen på 46.000 kr./md.',ai:'SIRI giver afslag på fast track. Hæv lønnen til mindst 46.000 kr./md. og send en ny kontrakt via WhatsApp, før ansøgningen indsendes.'},
+ {p:'MIDDEL',c:'s',code:'ONBOARDING_BIOMETRI_FRIST',sev:'ADVARSEL',who:null,frist:'09.12.2026',lvl:'HR',txt:'Jerome Santos: biometri skal optages senest 09.12.2026, 14 dage efter ansøgningen. Der er ikke booket tid.',ai:'Book tid via robotten i dag. Uden biometri bortfalder ansøgningen, og han må ikke starte 04.01.2027.'},
+ {p:'MIDDEL',c:'s',code:'ONBOARDING_PAS_UDLOEBER',sev:'ADVARSEL',who:null,frist:'15.04.2027',lvl:'HR',txt:'Jerome Santos: passet udløber 15.04.2027. Tilladelsen kan højst gives til passets udløb.',ai:'Bed ham bestille nyt pas på den filippinske ambassade nu, og send det nye pas til SIRI, når det kommer, så tilladelsen kan forlænges.'},
+ {p:'LAV',c:'l',code:'ONBOARDING_OVERENSKOMST_MANGLER',sev:'ADVARSEL',who:null,frist:'05.01.2027',lvl:'HR',txt:'Rodel Aquino: kontraktudkastet nævner ikke overenskomsten. Job2Sea ApS følger TEKNIQ Industri/VVS.',ai:'Tilføj overenskomsten i kontrakten, før den sendes til verifikation hos Migrant Workers Office.'});
+
 /* ---------- BOGFØRINGSKLADDE ---------- */
 let kCo='G',lCo='alle';
 function kladde(co){
@@ -897,6 +1030,19 @@ $('#page').addEventListener('click',e=>{const t=e.target;
  const c=t.closest('[data-kco]');if(c){kCo=c.dataset.kco;const y=window.scrollY;show('loen');window.scrollTo(0,y);return;}
  if(t.closest('[data-kcsv]'))return kCsv();
  if(t.closest('[data-kpdf]'))return kPdf();
+});
+$('#page').addEventListener('click',e=>{const t=e.target,c=oCase();const y=window.scrollY,re=()=>{show('onboarding');window.scrollTo(0,y);};
+ let b;
+ if(b=t.closest('[data-ocase]')){oSel=b.dataset.ocase;oMsg='';return re();}
+ if(b=t.closest('[data-oroute]')){c.route=b.dataset.oroute;oMsg=`Ansættelsesvejen er ændret til "${RT[c.route]}". Trin og frister er regnet om.`;return re();}
+ if(b=t.closest('[data-otab]')){oTab=b.dataset.otab;return re();}
+ if(b=t.closest('[data-odone]')){c.done[b.dataset.odone]=TODAY;oMsg='';return re();}
+ if(t.closest('[data-obook]')){oTab='portal';oMsg='Robotten finder første ledige tid på nærmeste SIRI-filial inden for 14 dage. Start kørslen, og godkend MitID.';return re();}
+ if(t.closest('[data-obio]')){c.done.SIRI_BIOMETRI=TODAY;acked.add('ONBOARDING_BIOMETRI_FRISTnull');oMsg='Biometrien er registreret som optaget.';return re();}
+ if(b=t.closest('[data-oport]')){PR[c.id]=b.dataset.oport;if(b.dataset.oport==='sent'){if(!c.done.SIRI_SAGSID_GEBYR)c.done.SIRI_SAGSID_GEBYR=TODAY;else if(!c.done.SIRI_ANSOEGNING)c.done.SIRI_ANSOEGNING=TODAY;else{c.bio={t:'03.12.2026 kl. 10.20',br:'SIRI Aarhus'};c.done.SIRI_BIOMETRI_BOOK=TODAY;}PR[c.id]='idle';oTab='trin';oMsg=c.bio&&c.done.SIRI_BIOMETRI_BOOK===TODAY&&!c.done.SIRI_BIOMETRI?`Tid til biometri booket ${c.bio.t} hos ${c.bio.br}. Indkaldelsen er sendt til ${c.n.split(' ')[0]} på WhatsApp.`:'Indsendt, og kvitteringen er gemt i sagen. Bekræftelsen er sendt til medarbejderen på WhatsApp.';}return re();}
+ if(b=t.closest('[data-omail]')){const m=OMAIL[+b.dataset.omail];m.st='sendt';m.t='28.11.2026 10.12';oMsg=`Mailen er sendt fra onboarding@scan-con.dk. Modtageren er nu godkendt, så næste mail sendes automatisk.`;return re();}
+ if(t.closest('[data-onew]')){oNew++;const id='N'+oNew;OC.push({id,n:'Ny medarbejder '+oNew,route:'DK',co:'C',job:'Svejser',month:46500,start:addD(TODAY,45),prev:'Nuværende arbejdsgiver',prevLast:addD(TODAY,40),pass:'2031-01-01',permitTo:'2030-12-31',ok:'TEKNIQ Industri/VVS',bio:null,done:{}});oSel=id;oTab='trin';oMsg='Ny sag oprettet med jobskifte i Danmark som standard. Ret vejen ovenfor, hvis medarbejderen kommer fra et andet EU-land eller Filippinerne.';return re();}
+ if(b=t.closest('[data-odoc]'))return oDocView(b.dataset.odoc);
 });
 const layer=$('#layer');
 layer.addEventListener('click',e=>{if(e.target.closest('[data-kprint]'))window.print();});
