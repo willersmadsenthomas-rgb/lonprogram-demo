@@ -246,6 +246,17 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
 .sub2{border:1px solid var(--lp-border);border-radius:10px;padding:12px}
 .sub2 h4{margin:0 0 10px;font-size:14px;color:var(--head)}
 .sub2 .fgrid{grid-template-columns:1fr}
+.lcw{position:relative;margin-top:10px;touch-action:pan-y}
+.lc{width:100%;height:auto;display:block;overflow:visible}
+.lc .lg{stroke:var(--lp-border);stroke-width:1}
+.lc .lt{font-size:11px;fill:var(--mute)}
+.lc .ln{font-size:12px;font-weight:700;fill:var(--head)}
+.lc .lcur{stroke:var(--mute);stroke-width:1;stroke-dasharray:3 3}
+.ltip{position:absolute;top:0;width:170px;background:var(--card);border:1px solid var(--lp-border-strong);border-radius:8px;box-shadow:0 4px 14px rgba(15,23,42,.14);padding:8px 10px;font-size:12px;pointer-events:none;z-index:3}
+.ltip b{display:block;margin-bottom:4px;color:var(--head)}
+.ltip div{display:flex;align-items:center;gap:6px}
+.ltip i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.ltip span{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 
 .topbar .tabs{display:none}
@@ -579,9 +590,9 @@ function dashView(){
  const INT=[['LeanPoint (tid og stamdata)','a','Mangler API-nøgle'],['Danske Bank (betaling)','a','Mangler SFTP og PGP'],['Skattestyrelsen (eIndkomst)','a','Mangler SFG-aftale'],['Skatteetaten (a-melding)','a','Mangler Maskinporten'],['AP Pension og Danica Pension','s','Mangler aftalenumre'],['e-conomic (bogføring)','a','Mangler adgang'],['Digital Post (lønsedler)','a','Mangler aftale'],['Onboarding-postkasse','a','Mangler adgangskoder'],['AI-kontrol','a','Mangler nøgle'],['Regelkontrol og revisionsspor','k','Klar']];
  return `${ph('Dashboard','November 2026 · alle fire selskaber','<button class="btn ghost" data-go="rapporter">Rapporter</button>')}
  <div class="figs"><div><b>${kr0(gross)}</b><span>kr. bruttolønsum november</span></div><div><b>${run.length}</b><span>medarbejdere i lønkørslen</span></div><div><b>${kr0(net)}</b><span>kr. netto til udbetaling 30.11</span></div><div><b>${of.length}</b><span>åbne fund, ${of.filter(f=>f.p==='KRITISK'||f.p==='HØJ').length} haster</span></div><div><b>${soon}</b><span>frister de næste 14 dage</span></div></div>
+ ${chartBlock(inRun,{figs:false})}
  <div class="cols cos">${COS.map(co).join('')}</div>
  <div class="cols">
-  <div class="panel"><h3>Bruttolønsum pr. måned</h3><p class="small mute" style="margin:4px 0 0">Alle selskaber, kr.</p><div class="vb" role="img" aria-label="Bruttolønsum fra juni til november">${hist.map((v,i)=>`<div class="vbc" title="${MONTHS[i]} 2026: ${kr0(v)} kr."><span class="vbv">${i===5||v===hmax?kr0(v/1000)+' t':''}</span><span class="vbb" style="height:${v/hmax*100}%"></span><span class="vbl">${MONTHS[i]}</span></div>`).join('')}</div></div>
   <div class="panel"><h3>Medarbejdere</h3><p class="small mute" style="margin:8px 0 4px">Arbejdsland</p>${bars([['Danmark',run.filter(e=>!e.no).length],['Norge',run.filter(e=>e.no).length],['Polen',0,null,'0 (intet selskab endnu)']],run.length,'#1E3A55')}<p class="small mute" style="margin:12px 0 4px">Nationalitet</p>${bars(Object.entries(nat).map(([k,v])=>[NAT[k],v]),run.length,'#1E3A55')}</div>
   <div class="panel"><h3>Fund fra AI-kontrollen</h3><p class="small mute" style="margin:8px 0 4px">Åbne fund pr. prioritet</p>${bars(pr.map(p=>[p==='AI'?'AI-observation':p[0]+p.slice(1).toLowerCase(),of.filter(f=>f.p===p).length,pc[p]]),Math.max(1,...pr.map(p=>of.filter(f=>f.p===p).length)))}<button class="btn ghost" data-go="kontrol" style="margin-top:12px">Se fund</button></div>
  </div>
@@ -612,15 +623,15 @@ function rRows(){
  if(rSel==='norge'){const X={M001:['89','14.03.2027','A1 til 30.06.2027','31.08.2027','k'],M002:['76','02.04.2027','A1 til 31.03.2027','05.12.2026','h']};const a=es.filter(e=>e.no);const h=['Medarbejder','Norsk arbejdsgiver','Arbejdssted','Dage i Norge 2026','183 dage nås','A1','HMS-kort udløber','PAYE nov.','Status'];const r=a.map(e=>{const x=X[e.id]||['','','','','k'];return [e.n,`${CO[e.co]}<span class="small mute" style="display:block">${noOrg(e.co)}</span>`,'Vestvik Verft, Haugesund',x[0],x[1],x[2],x[3],kr(P[e.id].paye),x[4]==='h'?'<span class="pill h">HMS-kort udløber</span>':'<span class="pill k">I orden</span>']});return [h,r,0,'Scan Con Teknik ApS og Scan Con Construction ApS har hver en norsk filial (NUF) med eget organisationsnummer, som bruges i a-meldingen. Udsendelser fra Teknik ApS er udlejning: norsk skat fra dag 1 og ligebehandling.'];}
 }
 function repView(){
- const R=RP.find(r=>r.id===rSel),[h,rows,tot,note]=rRows();
+ const R=RP.find(r=>r.id===rSel),[h,rows,tot,note,pre]=rRows();
  return `${ph('Rapporter','Standardrapporter for løn, revision og myndigheder','')}
- <div class="rp"><div class="glist">${RP.map(r=>`<button class="gi${r.id===rSel?' on':''}" data-rep="${r.id}" aria-pressed="${r.id===rSel}"><span class="gd o" aria-hidden="true" style="background:${r.id===rSel?'var(--lp-accent-strong)':''}">&#9638;</span><span><b>${r.t}</b><span class="small mute">${r.d}</span></span><span aria-hidden="true">&#8250;</span></button>`).join('')}</div>
+ <div class="rp"><div class="glist">${RP.map(r=>`<button class="gi${r.id===rSel?' on':''}" data-rep="${r.id}" aria-pressed="${r.id===rSel}"><span class="gd o" aria-hidden="true" style="background:${r.id===rSel?'var(--lp-accent-strong)':''}">&#9638;</span><span><b>${r.t}</b>${SOON.includes(r.id)?' <span class="pill l">Kommer snart</span>':''}<span class="small mute">${r.d}</span></span><span aria-hidden="true">&#8250;</span></button>`).join('')}</div>
  <div class="scard" style="display:flex;flex-direction:column;gap:12px"><div class="row"><div><h3>${R.t}</h3><p class="small mute" style="margin:2px 0 0">${R.d}</p></div><div class="ph"><div class="acts"><button class="btn out" data-exp="PDF">Eksporter PDF</button><button class="btn out" data-exp="Excel">Eksporter Excel</button></div></div></div>
  ${rMsg?`<div class="note" style="margin:0">${rMsg}</div>`:''}
  <div class="toolbar"><label class="small">Selskab <select class="rin" style="width:auto;text-align:left" data-rco><option value="alle"${rCo==='alle'?' selected':''}>Alle selskaber</option>${COS.map(c=>`<option value="${c}"${rCo===c?' selected':''}>${CO[c]}</option>`).join('')}</select></label>
  <label class="small">Periode <select class="rin" style="width:auto;text-align:left" data-rper><option value="nov"${rPer==='nov'?' selected':''}>November 2026</option><option value="okt"${rPer==='okt'?' selected':''}>Oktober 2026</option></select></label>
  <input id="rpq" type="search" placeholder="Søg" value="${esc(rQ)}" aria-label="Søg i rapporten"></div>
- <div class="scroll"><table><thead><tr>${h.map((x,i)=>`<th${i>=tot&&tot?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map((r,ri)=>`<tr${tot&&ri===rows.length-1&&r[0]==='I alt'?' style="font-weight:700;border-top:2px solid var(--ink)"':''}>${r.map((c,i)=>`<td${i>=tot&&tot?' class="num"':''}>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="mute">Ingen rækker med de valgte filtre.</td></tr>`}</tbody></table></div>
+ ${pre||''}<div class="scroll"><table><thead><tr>${h.map((x,i)=>`<th${i>=tot&&tot?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map((r,ri)=>`<tr${tot&&ri===rows.length-1&&r[0]==='I alt'?' style="font-weight:700;border-top:2px solid var(--ink)"':''}>${r.map((c,i)=>`<td${i>=tot&&tot?' class="num"':''}>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="mute">Ingen rækker med de valgte filtre.</td></tr>`}</tbody></table></div>
  <p class="small mute" style="margin:0">${note?note+' ':''}Udsnit af demodata. ${rows.filter(r=>r[0]!=='I alt').length} rækker.</p></div></div>`;
 }
 const XV={dashboard:dashView,kalender:calView,rapporter:repView};
@@ -826,6 +837,124 @@ F.push(
  {p:'MIDDEL',c:'s',code:'ONBOARDING_PAS_UDLOEBER',sev:'ADVARSEL',who:null,frist:'15.04.2027',lvl:'HR',txt:'Jerome Santos: passet udløber 15.04.2027. Tilladelsen kan højst gives til passets udløb.',ai:'Bed ham bestille nyt pas på den filippinske ambassade nu, og send det nye pas til SIRI, når det kommer, så tilladelsen kan forlænges.'},
  {p:'LAV',c:'l',code:'ONBOARDING_OVERENSKOMST_MANGLER',sev:'ADVARSEL',who:null,frist:'05.01.2027',lvl:'HR',txt:'Rodel Aquino: kontraktudkastet nævner ikke overenskomsten. Job2Sea ApS følger TEKNIQ Industri/VVS.',ai:'Tilføj overenskomsten i kontrakten, før den sendes til verifikation hos Migrant Workers Office.'});
 
+/* ---------- RAPPORTER OG GRAFER ---------- */
+const CCOL={Danmark:'#257de0',Norge:'#f47230',Polen:'#00b894',Filippinerne:'#f2a600',Andre:'#8a8a8a'};
+const M12=['dec','jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov'],M12K=['2025-12','2026-01','2026-02','2026-03','2026-04','2026-05','2026-06','2026-07','2026-08','2026-09','2026-10','2026-11'];
+const FDK=[.86,.88,.9,.92,.94,.96,.98,.66,.93,.99,1.02,1],FNO=[.62,.66,.7,.74,.8,.86,.9,.78,.93,.98,1.01,1];
+const HOME={DK:'Danmark',PL:'Polen',PH:'Filippinerne'};
+const INTERN=new Set(['Økonomichef','HR-konsulent','Projektleder']);
+const eCost=e=>{const p=P[e.id];return p.g+p.penEr+p.ferie+198+(e.no&&e.co==='T'?p.g*0.141:0);};
+const eHrs=e=>e.month?160.33:e.h+(e.ot||0);
+const eSold=e=>INTERN.has(e.job)?0:e.no?eHrs(e):Math.round(eHrs(e)*0.92*100)/100;
+const eWork=e=>e.no?'Norge':'Danmark',eHome=e=>HOME[e.nat]||'Andre';
+const eLoc=e=>{if(e.no)return 'Vestvik Verft, Haugesund (NO)';const a=ASG.find(x=>x[0]===e.id&&pDate(x[2])<='2026-11-30'&&(!x[3]||pDate(x[3])>='2026-11-30'));if(a)return lName(a[1]);return {C:'Værft Frederikshavn',T:'Værft Frederikshavn',G:'Glostrup',J:'Esbjerg Havn'}[e.co];};
+function series(es,key,val){const g={};es.forEach(e=>{const k=key(e);(g[k]=g[k]||[]).push(e);});
+ return Object.keys(CCOL).filter(k=>g[k]).map(k=>({n:k,c:CCOL[k],v:M12.map((m,i)=>Math.round(g[k].reduce((s,e)=>s+val(e)*(e.no?FNO[i]:FDK[i]),0)))}));}
+const CH={};let chN=0;
+function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));for(const m of [1,1.5,2,2.5,3,4,5,6,8,10])if(m*p>=v)return m*p;return 10*p;}
+function mono(pts){const n=pts.length;if(n<2)return '';const dx=[],dy=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=pts[i+1][0]-pts[i][0];dy[i]=pts[i+1][1]-pts[i][1];m[i]=dy[i]/dx[i];}
+ t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
+ let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C${(pts[i][0]+h).toFixed(1)},${(pts[i][1]+t[i]*h).toFixed(1)} ${(pts[i+1][0]-h).toFixed(1)},${(pts[i+1][1]-t[i+1]*h).toFixed(1)} ${pts[i+1][0].toFixed(1)},${pts[i+1][1].toFixed(1)}`;}return d;}
+function lineChart(S,o){const id='ch'+(++chN),small=window.innerWidth<640,W=small?360:o.narrow?(o.wide?640:320):(o.wide?900:480),H=o.h||(small?220:240),L=small?40:48,R=small?92:104,T=12,B=26,pw=W-L-R,ph2=H-T-B;
+ const max=niceMax(Math.max(1,...S.flatMap(s=>s.v))),x=i=>L+i*pw/11,y=v=>T+ph2-v/max*ph2,fmt=o.fmt||kr0,ax=o.ax||fmt;
+ CH[id]={S,fmt,unit:o.unit||'',x0:L,pw,W};
+ const grid=[0,.25,.5,.75,1].map(f=>`<line x1="${L}" x2="${L+pw}" y1="${y(max*f)}" y2="${y(max*f)}" class="lg"/><text x="${L-6}" y="${y(max*f)+4}" text-anchor="end" class="lt">${ax(max*f)}</text>`).join('');
+ const xl=M12.map((m,i)=>(small?i%2===1:1)?`<text x="${x(i)}" y="${H-6}" text-anchor="middle" class="lt">${m}</text>`:'').join('');
+ const ends=S.map(s=>({s,y:y(s.v[11])})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
+ const lines=S.map((s,si)=>{const pts=s.v.map((v,i)=>[x(i),y(v)]);const d=mono(pts);return `${si===0?`<path d="${d} L${x(11)},${y(0)} L${x(0)},${y(0)} Z" fill="${s.c}" opacity=".09"/>`:''}<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(11)}" cy="${y(s.v[11])}" r="3.5" fill="${s.c}"/>`;}).join('');
+ const lab=ends.map(e=>`<rect x="${L+pw+10}" y="${e.y-5}" width="10" height="10" rx="2" fill="${e.s.c}"/><text x="${L+pw+25}" y="${e.y+4}" class="ln">${e.s.n}</text>`).join('');
+ return `<div class="lcw" data-ch="${id}"><svg viewBox="0 0 ${W} ${H}" class="lc" role="img" aria-label="${esc(o.title||'')}: ${S.map(s=>s.n+' '+fmt(s.v[11])+' i november').join(', ')}">${grid}${xl}${lines}${lab}<line class="lcur" x1="0" x2="0" y1="${T}" y2="${T+ph2}" style="display:none"/>${S.map(s=>`<circle class="ldot" r="5" fill="${s.c}" stroke="#fff" stroke-width="2" style="display:none"/>`).join('')}</svg><div class="ltip" hidden></div></div>`;}
+function chMove(ev){const w=ev.target.closest&&ev.target.closest('.lcw');document.querySelectorAll('.lcw').forEach(o=>{if(o!==w){const t=o.querySelector('.ltip');if(t&&!t.hidden){t.hidden=true;o.querySelector('.lcur').style.display='none';o.querySelectorAll('.ldot').forEach(d=>d.style.display='none');}}});if(!w)return;
+ const c=CH[w.dataset.ch];if(!c)return;const sv=w.querySelector('svg'),r=sv.getBoundingClientRect(),sx=(ev.clientX-r.left)*c.W/r.width,i=Math.max(0,Math.min(11,Math.round((sx-c.x0)/(c.pw/11))));
+ const vb=sv.viewBox.baseVal,T=12,ph2=vb.height-T-26,max=niceMax(Math.max(1,...c.S.flatMap(s=>s.v))),X=c.x0+i*c.pw/11;
+ const cur=w.querySelector('.lcur');cur.setAttribute('x1',X);cur.setAttribute('x2',X);cur.style.display='';
+ w.querySelectorAll('.ldot').forEach((d,k)=>{d.setAttribute('cx',X);d.setAttribute('cy',T+ph2-c.S[k].v[i]/max*ph2);d.style.display='';});
+ const tip=w.querySelector('.ltip');tip.hidden=false;tip.innerHTML=`<b>${M12[i]} ${M12K[i].slice(0,4)}</b>`+c.S.map(s=>`<div><i style="background:${s.c}"></i>${s.n}<span>${c.fmt(s.v[i])}${c.unit}</span></div>`).join('');
+ const px=X*r.width/c.W;tip.style.left=Math.min(Math.max(0,px-80),r.width-170)+'px';}
+document.addEventListener('pointermove',chMove);document.addEventListener('pointerdown',chMove);document.addEventListener('click',chMove);document.addEventListener('touchstart',ev=>{const t=ev.touches[0];if(t)chMove({target:ev.target,clientX:t.clientX});},{passive:true});
+const kT=v=>v>=1000?kr0(v/1000)+' t.':kr0(v);
+function chartBlock(es,o={}){
+ const cost=series(es,eWork,eCost),hw=series(es,eWork,eSold),hh=series(es,eHome,eSold);
+ const tc=cost.reduce((s,x)=>s+x.v[11],0),tcp=cost.reduce((s,x)=>s+x.v[10],0),th=hw.reduce((s,x)=>s+x.v[11],0),thp=hw.reduce((s,x)=>s+x.v[10],0),all=es.reduce((s,e)=>s+eHrs(e),0);
+ const ch=(a,b)=>{const p=Math.round((a/b-1)*100);return `${p>0?'+':p<0?'−':'±'}${Math.abs(p)} % mod okt.`;};
+ return `${o.figs===false?'':`<div class="figs"><div><b>${kr0(tc)}</b><span>kr. lønomkostning november · ${ch(tc,tcp)}</span></div><div><b>${kr0(th)}</b><span>solgte timer · ${ch(th,thp)}</span></div><div><b>${Math.round(th/all*100)} %</b><span>solgt af alle timer</span></div><div><b>${es.length}</b><span>medarbejdere på løn</span></div></div>`}
+ ${o.cost===false?'':` <div class="panel"><div class="row"><h3>Lønomkostning pr. arbejdsland, 12 måneder</h3><span class="small mute">kr. · bruttoløn + arbejdsgiverbidrag</span></div>${lineChart(cost,{wide:1,fmt:v=>kr0(v)+' kr.',ax:kT,title:'Lønomkostning pr. arbejdsland',h:260,narrow:o.narrow})}</div>`}
+ <div class="cols"><div class="panel"><h3>Solgte timer pr. arbejdsland</h3>${lineChart(hw,{fmt:kr0,unit:' t',title:'Solgte timer pr. arbejdsland',narrow:o.narrow})}</div><div class="panel"><h3>Solgte timer pr. medarbejders hjemland</h3>${lineChart(hh,{fmt:kr0,unit:' t',title:'Solgte timer pr. hjemland',narrow:o.narrow})}</div></div>`;}
+const PROJ={M001:'P-NO-14',M002:'P-NO-14',M003:'P-512',M004:'P-512',M007:'P-512',M008:'P-512',M006:'P-GLO-3',M010:'P-GLO-3',M013:'P-ESB-7',M014:'P-ESB-7',M009:'INTERN',M011:'INTERN',M012:'INTERN'};
+const PRN={'P-NO-14':['Vestvik Verft, el-installation','Vestvik Verft AS (NO)'],'P-512':['Nybygning 512, Værft Frederikshavn','Nordsø Værft A/S'],'P-GLO-3':['Køleanlæg, Glostrup','Vestegnens Køl ApS'],'P-ESB-7':['Skibsreparation, Esbjerg Havn','Esbjerg Marine Service A/S'],INTERN:['Intern tid (ledelse og administration)','–']};
+const SOON=[];let revMsg='';
+RP.splice(0,RP.length,
+ {id:'ledelse',t:'Ledelsesrapport',d:'Forside med nøgletal og grafer, og tabeller bagefter'},
+ {id:'omk',t:'Lønomkostning pr. selskab, måned og arbejdssted',d:'Bruttoløn og arbejdsgiverbidrag, pr. time'},
+ {id:'projekt',t:'Lønomkostning pr. projekt',d:'Timer og lønomkostning fordelt på projekt og kunde'},
+ {id:'timer',t:'Solgte timer pr. arbejdsland og hjemland',d:'Solgte og interne timer, andel solgt'},
+ {id:'journal',t:'Lønjournal',d:'Alle lønarter pr. medarbejder for perioden'},
+ {id:'lonsum',t:'Lønsum pr. selskab og afdeling',d:'Bruttoløn, pension og ferie pr. fag'},
+ {id:'pension',t:'Pension pr. selskab og udbyder',d:'AP Pension (timelønnede) og Danica Pension (funktionærer)'},
+ {id:'ferie',t:'Feriepengeafstemning',d:'Feriegodtgørelse mod indbetaling til FerieKonto'},
+ {id:'udest',t:'Udestående bolig, transport og udlæg',d:'Hvad medarbejdere skylder, og hvad Scan Con skylder'},
+ {id:'norge',t:'Udsendelser til Norge',d:'Kunde, dage, 183-dages dato, A1, HMS-kort og skattekort'},
+ {id:'onbstat',t:'Onboarding-status',d:'Ansættelser undervejs, må starte og forsinkede trin'},
+ {id:'indb',t:'Indberetningslog',d:'eIndkomst, a-melding og betalinger med kvittering'},
+ {id:'siri',t:'SIRI- og mindstelønskontrol',d:'Beløbsgrænse og overenskomstens mindstesats'},
+ {id:'rev',t:'Revisionsspor',d:'Hvem gjorde hvad og hvornår, med hash-kæde'},
+ {id:'feriesaldo',t:'Feriepenge og fraværssaldi',d:'Feriedage til rådighed, fravær i år, feriegodtgørelse, ferietillæg og SH'},
+ {id:'sirimappe',t:'SIRI-mappe: dokumentation for fuld løn',d:'Pr. måned: løn, træk, overførsel til dansk konto og separate regninger'},
+ {id:'revisor',t:'Revisorpakke',d:'Alle rapporter, kvitteringer og revisionsspor samlet i én zip-fil'});
+rSel='ledelse';
+const rRowsBase=rRows;
+rRows=function(){
+ const lim=rPer==='nov'?'2026-11-30':'2026-10-31',mi=rPer==='nov'?11:10,mk=M12K[mi];
+ const es=inRun.filter(e=>pDate(e.start)<=lim&&(rCo==='alle'||e.co===rCo)&&(!rQ||e.n.toLowerCase().includes(rQ.toLowerCase())));
+ const f=e=>e.no?FNO[mi]:FDK[mi],sum=(a,fn)=>a.reduce((s,x)=>s+fn(x),0);
+ const omk=(a)=>{const gr=sum(a,e=>P[e.id].g*f(e)),pe=sum(a,e=>P[e.id].penEr*f(e)),at=198*a.length,fe=sum(a,e=>P[e.id].ferie*f(e)),an=sum(a,e=>e.no&&e.co==='T'?P[e.id].g*0.141*f(e):0),hr=sum(a,e=>eHrs(e)*f(e));return {gr,pe,at,fe,an,hr,tot:gr+pe+at+fe+an};};
+ if(SOON.includes(rSel))return [['Status'],[['<span class="pill l">Kommer snart</span> Rapporten er under udvikling og kommer med i næste opdatering af demoen.']],0];
+ if(rSel==='ledelse'||rSel==='omk'){const g={};es.forEach(e=>{const k=e.co+'|'+eLoc(e);(g[k]=g[k]||[]).push(e);});
+  const h=['Selskab','Måned','Arbejdssted','Medarb.','Timer','Bruttoløn','Pension (ag)','ATP (ag)','Feriegodtgørelse','Andre bidrag','Lønomkostning i alt','Pr. time'];
+  const r=Object.entries(g).sort().map(([k,a])=>{const [c,l]=k.split('|'),o=omk(a);return [CO[c],mk,l,a.length,kr0(o.hr),kr(o.gr),kr(o.pe),kr(o.at),kr(o.fe),kr(o.an),kr(o.tot),kr(o.tot/o.hr)];});
+  const o=omk(es);r.push(['I alt','','',es.length,kr0(o.hr),kr(o.gr),kr(o.pe),kr(o.at),kr(o.fe),kr(o.an),kr(o.tot),kr(o.tot/(o.hr||1))]);
+  const note='Lønomkostning er bruttoløn plus arbejdsgiverens bidrag: pension, ATP, feriegodtgørelse og norsk arbeidsgiveravgift (14,1 % for Scan Con Teknik ApS i Haugesund, eksempelsats). AUB, AES, Barsel.dk og finansieringsbidrag opkræves kvartalsvis og er ikke med.';
+  return [h,r,3,note,rSel==='ledelse'?chartBlock(es,{narrow:1})+'<h3 style="margin:6px 0 0">Lønomkostning pr. selskab og arbejdssted</h3>':''];}
+ if(rSel==='projekt'){const g={};es.forEach(e=>{const k=PROJ[e.id]||'INTERN';(g[k]=g[k]||[]).push(e);});const h=['Projekt','Kunde','Selskaber','Medarb.','Timer','Lønomkostning','Pr. time'];
+  const r=Object.entries(g).sort((a,b)=>a[0]==='INTERN'?1:b[0]==='INTERN'?-1:a[0]<b[0]?-1:1).map(([k,a])=>{const o=omk(a);return [`<b>${PRN[k][0]}</b><span class="small mute" style="display:block">${k}</span>`,PRN[k][1],[...new Set(a.map(e=>CO[e.co].replace(/ (ApS|A\/S)$/,'')))].join(', '),a.length,kr0(o.hr),kr(o.tot),kr(o.tot/o.hr)];});
+  const o=omk(es);r.push(['I alt','','',es.length,kr0(o.hr),kr(o.tot),kr(o.tot/(o.hr||1))]);return [h,r,3,'Timerne kommer fra tidsregistreringen i LeanPoint. Intern tid er ledelse, HR og projektledelse, som ikke faktureres.'];}
+ if(rSel==='timer'){const g={};es.forEach(e=>{const k=eWork(e)+'|'+eHome(e);(g[k]=g[k]||[]).push(e);});const h=['Måned','Arbejdsland','Medarbejders hjemland','Medarb.','Solgte timer','Interne timer','Timer i alt','Solgt %'];
+  const r=Object.entries(g).sort().map(([k,a])=>{const [w,hm]=k.split('|'),s=sum(a,e=>eSold(e)*f(e)),t=sum(a,e=>eHrs(e)*f(e));return [mk,w,hm,a.length,kr0(s),kr0(t-s),kr0(t),kr(s/t*100)];});
+  const s=sum(es,e=>eSold(e)*f(e)),t=sum(es,e=>eHrs(e)*f(e));r.push(['I alt','','',es.length,kr0(s),kr0(t-s),kr0(t),kr(s/(t||1)*100)]);return [h,r,3,'Hjemland er medarbejderens nationalitet. Rumænien vises som Andre i graferne.',chartBlock(es,{figs:false,cost:false,narrow:1})];}
+ if(rSel==='pension'){const a=es.filter(e=>P[e.id].penEr),g={};a.forEach(e=>{const k=PENCO(e)+'|'+e.co;(g[k]=g[k]||[]).push(e);});const h=['Udbyder','Selskab','Ordning','Medarb.','Pensionsgrundlag','Egen andel 4 %','Arbejdsgiver 8 %','I alt'];const r=[];
+  ['AP Pension','Danica Pension'].forEach(pv=>{const ks=Object.keys(g).filter(k=>k.startsWith(pv+'|')).sort();if(!ks.length)return;ks.forEach(k=>{const b=g[k];r.push([pv,CO[k.split('|')[1]],pv==='AP Pension'?'Timelønnede':'Funktionærer',b.length,kr(sum(b,e=>P[e.id].g)),kr(sum(b,e=>P[e.id].pen)),kr(sum(b,e=>P[e.id].penEr)),kr(sum(b,e=>P[e.id].pen+P[e.id].penEr))]);});
+   const b=ks.flatMap(k=>g[k]);r.push([`<b>I alt ${pv}</b>`,'','',b.length,kr(sum(b,e=>P[e.id].g)),kr(sum(b,e=>P[e.id].pen)),kr(sum(b,e=>P[e.id].penEr)),`<b>${kr(sum(b,e=>P[e.id].pen+P[e.id].penEr))}</b>`]);});
+  r.push(['I alt','','',a.length,kr(sum(a,e=>P[e.id].g)),kr(sum(a,e=>P[e.id].pen)),kr(sum(a,e=>P[e.id].penEr)),kr(sum(a,e=>P[e.id].pen+P[e.id].penEr))]);
+  return [h,r,3,'Scan Con Group A/S, Scan Con Construction ApS og Job2Sea ApS har pensionsordning. Scan Con Teknik ApS har ingen. Beløbene afregnes 30.11 sammen med lønnen; aftalenumrene mangler stadig.'];}
+ if(rSel==='udest'){const L=[['M003',3600,500,0,4100,0,'',0,0,4100,6400],['M004',4800,500,0,5300,1200,'16.11.2026',0,0,5300,6400],['M005',0,0,0,0,0,'',1300,0,0,0],['M001',0,0,0,0,0,'',0,1240,-1240,0],['M002',0,0,0,0,0,'',0,985,-985,0]];
+  const rr=L.filter(x=>{const e=E.find(y=>y.id===x[0]);return (rCo==='alle'||e.co===rCo)&&(!rQ||e.n.toLowerCase().includes(rQ.toLowerCase()));});
+  const h=['Medarbejder','Selskab','Husleje og forbrug','Transport','Andet','Åbne regninger','Heraf forfaldne','Ældste forfald','Kommende afdrag','Til gode','Samlet saldo','Depositum betalt'];
+  const r=rr.map(x=>{const e=E.find(y=>y.id===x[0]);return [e.n,CO[e.co],kr(x[1]),kr(x[2]),kr(x[3]),kr(x[4]),x[5]?`<span class="mtxt">${kr(x[5])}</span>`:kr(0),x[6]||'–',kr(x[7]),kr(x[8]),x[9]<0?`<span class="mtxt">−${kr(-x[9])}</span>`:kr(x[9]),kr(x[10])];});
+  const t=k=>kr(sum(rr,x=>x[k]));r.push(['I alt','',t(1),t(2),t(3),t(4),t(5),'',t(7),t(8),t(9),t(10)]);
+  return [h,r,2,'Lønnen udbetales altid fuldt til medarbejderens danske konto. Bolig og transport opkræves på separate regninger efter lønningsdagen, aldrig ved modregning. Til gode er udlæg, der betales med næste løn. Mark Anthony Reyes betaler depositum i 4 afdrag fra januar.'];}
+ if(rSel==='norge'){const X={M001:['Vestvik Verft AS','Haugesund','01.09.2026','28.02.2027','I gang','89','14.03.2027','Norsk skat fra dag 1 (udlejning)','A1 til 30.06.2027','Gyldigt til 31.08.2027','Tabeltræk 2026','Ja','–'],M002:['Vestvik Verft AS','Haugesund','01.09.2026','28.02.2027','I gang','76','02.04.2027','Norsk skat fra dag 1 (udlejning)','A1 til 31.03.2027','Udløber 05.12.2026','Tabeltræk 2026','Ja','Nyt HMS-kort senest 05.12.2026. Skattekort 2027 skal bestilles før 01.01.2027']};
+  const a=es.filter(e=>e.no);const h=['Medarbejder','Udsendende selskab','Kunde i Norge','Arbejdssted','Fra','Til','Status','Dage i Norge (12 mdr.)','183 dage nås','Skat','A1','HMS-kort','Skattekort','D-nummer','Mangler og frister'];
+  const r=a.map(e=>{const x=X[e.id];return [e.n,`${CO[e.co]}<span class="small mute" style="display:block">${noOrg(e.co)}</span>`,x[0],x[1],x[2],x[3],`<span class="pill k">${x[4]}</span>`,x[5],x[6],x[7],x[8],x[9].startsWith('Udløber')?`<span class="pill h">${x[9]}</span>`:x[9],x[10],x[11],x[12]==='–'?'<span class="pill k">Intet</span>':`<span class="pill h">Mangler</span><span class="small" style="display:block">${x[12]}</span>`];});
+  return [h,r,0,'Dagene tælles over de seneste 12 måneder, ikke kalenderåret. 183 dage nås er datoen, hvis rotationen fortsætter som planlagt.'];}
+ if(rSel==='onbstat'){const h=['Medarbejder','Land','SIRI-ordning','Startdato','Færdig %','Trin','Forsinkede trin','Start i fare','Må arbejde','Næste trin','Påmindelser i dag','Forsinket og advarsler'];
+  const LAND={DK:'Danmark (jobskifte)',EU:'EU-land (jobskifte)',PH:'Filippinerne'};
+  const r=OC.filter(c=>(rCo==='alle'||c.co===rCo)&&(!rQ||c.n.toLowerCase().includes(rQ.toLowerCase()))).map(c=>{const ss=oSteps(c).filter(s=>s.st!=='LOEBENDE'),[ok]=oStart(c),late=ss.filter(s=>s.st==='FORSINKET'),dn=ss.filter(s=>s.done).length,nx=ss.filter(s=>!s.done&&s.dl).sort((a,b)=>a.dl<b.dl?-1:1)[0],w=oWarn(c),risk=late.length||w.some(x=>x[0]==='a');
+   return [c.n,LAND[c.route],'Fast track, beløbsspor',dkD(c.start),Math.round(dn/ss.length*100),`${dn} af ${ss.length}`,late.length,risk?'<span class="pill a">Ja</span>':'<span class="pill k">Nej</span>',ok?'<span class="pill k">Ja</span>':'<span class="pill a">Nej</span>',nx?`${nx.t} (senest ${dkD(nx.dl)})`:'–',REM.filter(x=>!x.gone&&x.c===c.id&&x.dl<=TODAY).length,[...late.map(s=>'Forsinket: '+s.t),...w.map(x=>x[1].split('.')[0])].join(' · ')||'–'];});
+  return [h,r,0,'Fra siden Ansættelser. Fast track: må arbejde, når ansøgningen er indsendt og biometrien optaget.'];}
+ if(rSel==='feriesaldo'){const FS={M001:[14.5,0,'30.04.2027',11,2,0,0],M002:[9,0,'31.12.2026',16,4,0,0],M003:[18.5,0,'30.04.2027',7,1,0,0],M004:[22,0,'31.12.2026',3,6,0,0],M006:[2.08,0,'30.04.2027',0,0,0,0],M007:[11,0,'30.04.2027',14,9,0,2],M008:[6,0,'30.04.2027',19,3,0,0],M009:[12,5,'30.04.2027',20,0,0,0],M010:[13,0,'30.04.2027',12,1,10,0],M011:[15,5,'30.04.2027',21,0,0,0],M012:[19,0,'30.04.2027',10,2,0,0],M013:[8,0,'30.04.2027',17,5,0,0],M014:[16.6,0,'30.04.2027',4,0,0,0]};
+  const h=['Medarbejder','Land','Feriedage til rådighed','Næste frist','Ferie holdt i år','Sygedage i år','Barsel (dage)','Ulønnet (dage)','Feriegodtgørelse i år','Ferietillæg i år','SH/fritvalg i år','Opmærksomhed'];
+  const r=es.filter(e=>FS[e.id]).map(e=>{const x=FS[e.id],g=P[e.id].g,yr=g*10.7,ho=!e.month;const obs=x[0]>=20&&x[2]==='31.12.2026'?'<span class="pill h">Ferie skal holdes eller overføres før 31.12.2026</span>':x[4]>=8?'<span class="pill s">Mange sygedage, overvej samtale</span>':e.id==='M004'?'<span class="pill h">Tilladelsen udløber 10.12.2026</span>':'–';
+   return [e.n,e.no?'Norge':'Danmark',kr(x[0]+x[1]),x[2],kr(x[3]),x[4],x[5],x[6],ho?kr(yr*0.125):'Ferie med løn',ho?'–':kr(yr*0.01),ho?kr(yr*0.04):'–',obs];});
+  return [h,r,2,'Timelønnede får feriegodtgørelse 12,5 % til FerieKonto og SH/fritvalg efter overenskomsten. Funktionærer holder ferie med løn og får ferietillæg 1 %. Ferieåret løber 01.09–31.08 med afholdelse til 31.12.'];}
+ if(rSel==='sirimappe'){const ph=es.filter(e=>e.nat==='PH'),MO=[['2026-09','30.09.2026'],['2026-10','30.10.2026'],['2026-11','']],reg=rateTot(curRate('FRH','2026-11-30'));
+  const h=['Medarbejder','Tilladelse/ordning','Gyldig til','Årsløn (SIRI)','Måned','Bruttoløn','Lovpligtige træk','Nettoløn','Overført til dansk konto','Bogført i banken','Separate regninger','Fuld løn dokumenteret','Bemærkning'];
+  const r=ph.flatMap(e=>{const p=P[e.id],tr=p.pen+p.atp+p.am+p.tax,gy=e.perm.match(/\d\d\.\d\d\.\d{4}/)?.[0]||'';return MO.map(([m,bd])=>[e.n,'Fast track, beløbsspor',gy,kr0(e.month*12),m,kr(p.g),kr(tr),kr(p.net),bd?kr(p.net):'<span class="mute">Afventer 30.11</span>',bd||'–',kr(reg),bd?'<span class="pill k">Ja</span>':'<span class="pill s">Nej, endnu ikke udbetalt</span>',bd?'Regning sendt separat efter lønningsdagen':(e.id==='M004'?'Tilladelsen udløber 10.12.2026':'')]);});
+  return [h,r,0,'Dokumenterer over for SIRI, at hele nettolønnen er overført til en dansk konto i medarbejderens navn, og at bolig og transport er opkrævet på separate regninger, ikke trukket i lønnen.'];}
+ if(rSel==='revisor'){const C=[['Lønjournal','Revisor','PDF og Excel'],['Lønomkostning pr. selskab, måned og arbejdssted','Revisor, bogholderi','PDF og Excel'],['Pension pr. selskab og udbyder','Revisor','PDF og Excel'],['Feriepengeafstemning','Revisor','PDF og Excel'],['Feriepenge og fraværssaldi','Revisor, HR','PDF og Excel'],['Indberetninger og kvitteringer','Revisor','PDF og Excel'],['Bogføringskladder pr. selskab','Revisor, bogholderi','PDF og CSV'],['SIRI-mappe: dokumentation for fuld løn','Revisor, HR','PDF og Excel'],['Revisionsspor med hash-kæde','Revisor','Excel og JSON'],['Indholdsfortegnelse','Revisor','TXT']];
+  const h=['Nr.','Indhold','Til','Format'];const r=C.map((c,i)=>[String(i+1).padStart(2,'0'),c[0],c[1],c[2]]);
+  return [h,r,0,'Hele pakken hentes som én zip-fil med en mappe pr. selskab. Hver fil har den samme periode og det samme dannelsestidspunkt.',`<div class="row" style="justify-content:flex-start;gap:10px"><button class="btn" data-revzip>Hent revisorpakke (zip)</button><span class="small mute">Revisorpakke 2026 – ${rCo==='alle'?'alle selskaber':CO[rCo]}</span></div>${revMsg?`<div class="note" style="margin:0">${revMsg}</div>`:''}`];}
+ return rRowsBase();
+};
 /* ---------- BOGFØRINGSKLADDE ---------- */
 let kCo='G',lCo='alle';
 function kladde(co){
@@ -1101,6 +1230,7 @@ $('#page').addEventListener('click',e=>{const t=e.target;const y=window.scrollY,
   if(!REVIEW.length)REM.forEach(r=>{if(r.k==='rev')r.gone=1;});oMsg=`Mailen er knyttet til ${k.n} og flyttet til Behandlet.`;return re();}
  if(b=t.closest('[data-oafvis]')){const m=REVIEW.splice(+b.dataset.oafvis,1)[0];REM.forEach(r=>{if(r.k===m.id||(r.k==='rev'&&!REVIEW.length))r.gone=1;});oMsg=`Mailen "${esc(m.s)}" er afvist og flyttet til Behandlet uden at ændre nogen sag.`;return re();}
 });
+$('#page').addEventListener('click',e=>{if(e.target.closest('[data-revzip]')){revMsg=`I demoen dannes ingen fil. I programmet hentes revisorpakke-2026-${rCo==='alle'?'alle':rCo}.zip med alle 10 dele.`;show('rapporter');}});
 const layer=$('#layer');
 layer.addEventListener('click',e=>{if(e.target.closest('[data-kprint]'))window.print();});
 const close=()=>{layer.innerHTML='';};
