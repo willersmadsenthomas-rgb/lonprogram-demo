@@ -589,8 +589,9 @@ function dashView(){
  const pr=['KRITISK','HØJ','MIDDEL','LAV','AI'],pc={KRITISK:'#DC2626','HØJ':'#EA580C',MIDDEL:'#D97706',LAV:'#64748B',AI:'#0F76BF'};
  const INT=[['LeanPoint (tid og stamdata)','a','Mangler API-nøgle'],['Danske Bank (betaling)','a','Mangler SFTP og PGP'],['Skattestyrelsen (eIndkomst)','a','Mangler SFG-aftale'],['Skatteetaten (a-melding)','a','Mangler Maskinporten'],['AP Pension og Danica Pension','s','Mangler aftalenumre'],['e-conomic (bogføring)','a','Mangler adgang'],['Digital Post (lønsedler)','a','Mangler aftale'],['Onboarding-postkasse','a','Mangler adgangskoder'],['AI-kontrol','a','Mangler nøgle'],['Regelkontrol og revisionsspor','k','Klar']];
  return `${ph('Dashboard','November 2026 · alle fire selskaber','<button class="btn ghost" data-go="rapporter">Rapporter</button>')}
- <div class="figs"><div><b>${kr0(gross)}</b><span>kr. bruttolønsum november</span></div><div><b>${run.length}</b><span>medarbejdere i lønkørslen</span></div><div><b>${kr0(net)}</b><span>kr. netto til udbetaling 30.11</span></div><div><b>${of.length}</b><span>åbne fund, ${of.filter(f=>f.p==='KRITISK'||f.p==='HØJ').length} haster</span></div><div><b>${soon}</b><span>frister de næste 14 dage</span></div></div>
+ <div class="figs"><div><b>${kr0(gross)}</b><span>kr. bruttolønsum november</span></div><div><b>${run.length}</b><span>medarbejdere i lønkørslen</span></div>${migKpi(inRun)}<div><b>${kr0(net)}</b><span>kr. netto til udbetaling 30.11</span></div><div><b>${of.length}</b><span>åbne fund, ${of.filter(f=>f.p==='KRITISK'||f.p==='HØJ').length} haster</span></div><div><b>${soon}</b><span>frister de næste 14 dage</span></div></div>
  ${chartBlock(inRun,{figs:false})}
+ ${migBlock(inRun)}
  <div class="cols cos">${COS.map(co).join('')}</div>
  <div class="cols">
   <div class="panel"><h3>Medarbejdere</h3><p class="small mute" style="margin:8px 0 4px">Arbejdsland</p>${bars([['Danmark',run.filter(e=>!e.no).length],['Norge',run.filter(e=>e.no).length],['Polen',0,null,'0 (intet selskab endnu)']],run.length,'#1E3A55')}<p class="small mute" style="margin:12px 0 4px">Nationalitet</p>${bars(Object.entries(nat).map(([k,v])=>[NAT[k],v]),run.length,'#1E3A55')}</div>
@@ -855,21 +856,21 @@ function niceMax(v){const p=Math.pow(10,Math.floor(Math.log10(v||1)));for(const 
 function mono(pts){const n=pts.length;if(n<2)return '';const dx=[],dy=[],m=[],t=[];for(let i=0;i<n-1;i++){dx[i]=pts[i+1][0]-pts[i][0];dy[i]=pts[i+1][1]-pts[i][1];m[i]=dy[i]/dx[i];}
  t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:3*(dx[i-1]+dx[i])/((2*dx[i]+dx[i-1])/m[i-1]+(dx[i]+2*dx[i-1])/m[i]);
  let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=` C${(pts[i][0]+h).toFixed(1)},${(pts[i][1]+t[i]*h).toFixed(1)} ${(pts[i+1][0]-h).toFixed(1)},${(pts[i+1][1]-t[i+1]*h).toFixed(1)} ${pts[i+1][0].toFixed(1)},${pts[i+1][1].toFixed(1)}`;}return d;}
-function lineChart(S,o){const id='ch'+(++chN),small=window.innerWidth<640,W=small?360:o.narrow?(o.wide?640:320):(o.wide?900:480),H=o.h||(small?220:240),L=small?40:48,R=small?92:104,T=12,B=26,pw=W-L-R,ph2=H-T-B;
- const max=niceMax(Math.max(1,...S.flatMap(s=>s.v))),x=i=>L+i*pw/11,y=v=>T+ph2-v/max*ph2,fmt=o.fmt||kr0,ax=o.ax||fmt;
- CH[id]={S,fmt,unit:o.unit||'',x0:L,pw,W};
+function lineChart(S,o){const id='ch'+(++chN),small=window.innerWidth<640,W=small?360:o.narrow?(o.wide?640:320):(o.wide?900:480),H=o.h||(small?220:240),L=small?40:48,R=small?92:104,T=12,B=26,pw=W-L-R,ph2=H-T-B,n=S[0].v.length,lb=o.labels||M12,tl=o.tl||M12.map((m,i)=>m+' '+M12K[i].slice(0,4)),est=o.est||[],N=n-1;
+ const max=niceMax(Math.max(1,...S.flatMap(s=>s.v))),x=i=>L+i*pw/N,y=v=>T+ph2-v/max*ph2,fmt=o.fmt||kr0,ax=o.ax||fmt;
+ CH[id]={S,fmt,unit:o.unit||'',x0:L,pw,W,N,tl,est};
  const grid=[0,.25,.5,.75,1].map(f=>`<line x1="${L}" x2="${L+pw}" y1="${y(max*f)}" y2="${y(max*f)}" class="lg"/><text x="${L-6}" y="${y(max*f)+4}" text-anchor="end" class="lt">${ax(max*f)}</text>`).join('');
- const xl=M12.map((m,i)=>(small?i%2===1:1)?`<text x="${x(i)}" y="${H-6}" text-anchor="middle" class="lt">${m}</text>`:'').join('');
- const ends=S.map(s=>({s,y:y(s.v[11])})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
- const lines=S.map((s,si)=>{const pts=s.v.map((v,i)=>[x(i),y(v)]);const d=mono(pts);return `${si===0?`<path d="${d} L${x(11)},${y(0)} L${x(0)},${y(0)} Z" fill="${s.c}" opacity=".09"/>`:''}<path d="${d}" fill="none" stroke="${s.c}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${x(11)}" cy="${y(s.v[11])}" r="3.5" fill="${s.c}"/>`;}).join('');
+ const st=n>12?(small?5:2):(small?2:1),xl=lb.map((m,i)=>(n>12?(i%st===0||i===N):i%st===N%st)?`<text x="${x(i)}" y="${H-6}" text-anchor="middle" class="lt">${m}</text>`:'').join('');
+ const ends=S.map(s=>({s,y:y(s.v[N])})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
+ const lines=S.map((s,si)=>{const pts=s.v.map((v,i)=>[x(i),y(v)]);const d=mono(pts);return `${si===0?`<path d="${d} L${x(N)},${y(0)} L${x(0)},${y(0)} Z" fill="${s.c}" opacity=".09"/>`:''}<path d="${d}" fill="none" stroke="${s.c}" stroke-width="${s.dash?2.2:2.5}"${s.dash?' stroke-dasharray="6 4"':''} stroke-linejoin="round" stroke-linecap="round"/>${est.map(i=>`<circle cx="${x(i)}" cy="${y(s.v[i])}" r="3.5" style="fill:var(--card)" stroke="${s.c}" stroke-width="1.8"/>`).join('')}${est.includes(N)?'':`<circle cx="${x(N)}" cy="${y(s.v[N])}" r="3.5" fill="${s.c}"/>`}`;}).join('');
  const lab=ends.map(e=>`<rect x="${L+pw+10}" y="${e.y-5}" width="10" height="10" rx="2" fill="${e.s.c}"/><text x="${L+pw+25}" y="${e.y+4}" class="ln">${e.s.n}</text>`).join('');
- return `<div class="lcw" data-ch="${id}"><svg viewBox="0 0 ${W} ${H}" class="lc" role="img" aria-label="${esc(o.title||'')}: ${S.map(s=>s.n+' '+fmt(s.v[11])+' i november').join(', ')}">${grid}${xl}${lines}${lab}<line class="lcur" x1="0" x2="0" y1="${T}" y2="${T+ph2}" style="display:none"/>${S.map(s=>`<circle class="ldot" r="5" fill="${s.c}" stroke="#fff" stroke-width="2" style="display:none"/>`).join('')}</svg><div class="ltip" hidden></div></div>`;}
+ return `<div class="lcw" data-ch="${id}"><svg viewBox="0 0 ${W} ${H}" class="lc" role="img" aria-label="${esc(o.title||'')}: ${S.map(s=>s.n+' '+fmt(s.v[N])+' i '+tl[N]).join(', ')}">${grid}${xl}${lines}${lab}<line class="lcur" x1="0" x2="0" y1="${T}" y2="${T+ph2}" style="display:none"/>${S.map(s=>`<circle class="ldot" r="5" fill="${s.c}" stroke="#fff" stroke-width="2" style="display:none"/>`).join('')}</svg><div class="ltip" hidden></div></div>`;}
 function chMove(ev){const w=ev.target.closest&&ev.target.closest('.lcw');document.querySelectorAll('.lcw').forEach(o=>{if(o!==w){const t=o.querySelector('.ltip');if(t&&!t.hidden){t.hidden=true;o.querySelector('.lcur').style.display='none';o.querySelectorAll('.ldot').forEach(d=>d.style.display='none');}}});if(!w)return;
- const c=CH[w.dataset.ch];if(!c)return;const sv=w.querySelector('svg'),r=sv.getBoundingClientRect(),sx=(ev.clientX-r.left)*c.W/r.width,i=Math.max(0,Math.min(11,Math.round((sx-c.x0)/(c.pw/11))));
- const vb=sv.viewBox.baseVal,T=12,ph2=vb.height-T-26,max=niceMax(Math.max(1,...c.S.flatMap(s=>s.v))),X=c.x0+i*c.pw/11;
+ const c=CH[w.dataset.ch];if(!c)return;const sv=w.querySelector('svg'),r=sv.getBoundingClientRect(),sx=(ev.clientX-r.left)*c.W/r.width,i=Math.max(0,Math.min(c.N,Math.round((sx-c.x0)/(c.pw/c.N))));
+ const vb=sv.viewBox.baseVal,T=12,ph2=vb.height-T-26,max=niceMax(Math.max(1,...c.S.flatMap(s=>s.v))),X=c.x0+i*c.pw/c.N;
  const cur=w.querySelector('.lcur');cur.setAttribute('x1',X);cur.setAttribute('x2',X);cur.style.display='';
  w.querySelectorAll('.ldot').forEach((d,k)=>{d.setAttribute('cx',X);d.setAttribute('cy',T+ph2-c.S[k].v[i]/max*ph2);d.style.display='';});
- const tip=w.querySelector('.ltip');tip.hidden=false;tip.innerHTML=`<b>${M12[i]} ${M12K[i].slice(0,4)}</b>`+c.S.map(s=>`<div><i style="background:${s.c}"></i>${s.n}<span>${c.fmt(s.v[i])}${c.unit}</span></div>`).join('');
+ const tip=w.querySelector('.ltip');tip.hidden=false;tip.innerHTML=`<b>${c.tl[i]}${c.est.includes(i)?' (skønnet)':''}</b>`+c.S.map(s=>`<div><i style="background:${s.c}"></i>${s.n}<span>${c.fmt(s.v[i])}${c.unit}</span></div>`).join('');
  const px=X*r.width/c.W;tip.style.left=Math.min(Math.max(0,px-80),r.width-170)+'px';}
 document.addEventListener('pointermove',chMove);document.addEventListener('pointerdown',chMove);document.addEventListener('click',chMove);document.addEventListener('touchstart',ev=>{const t=ev.touches[0];if(t)chMove({target:ev.target,clientX:t.clientX});},{passive:true});
 const kT=v=>v>=1000?kr0(v/1000)+' t.':kr0(v);
@@ -877,17 +878,33 @@ function chartBlock(es,o={}){
  const cost=series(es,eWork,eCost),hw=series(es,eWork,eSold),hh=series(es,eHome,eSold);
  const tc=cost.reduce((s,x)=>s+x.v[11],0),tcp=cost.reduce((s,x)=>s+x.v[10],0),th=hw.reduce((s,x)=>s+x.v[11],0),thp=hw.reduce((s,x)=>s+x.v[10],0),all=es.reduce((s,e)=>s+eHrs(e),0);
  const ch=(a,b)=>{const p=Math.round((a/b-1)*100);return `${p>0?'+':p<0?'−':'±'}${Math.abs(p)} % mod okt.`;};
- return `${o.figs===false?'':`<div class="figs"><div><b>${kr0(tc)}</b><span>kr. lønomkostning november · ${ch(tc,tcp)}</span></div><div><b>${kr0(th)}</b><span>solgte timer · ${ch(th,thp)}</span></div><div><b>${Math.round(th/all*100)} %</b><span>solgt af alle timer</span></div><div><b>${es.length}</b><span>medarbejdere på løn</span></div></div>`}
+ return `${o.figs===false?'':`<div class="figs"><div><b>${kr0(tc)}</b><span>kr. lønomkostning november · ${ch(tc,tcp)}</span></div><div><b>${kr0(th)}</b><span>solgte timer · ${ch(th,thp)}</span></div>${migKpi(es)}<div><b>${Math.round(th/all*100)} %</b><span>solgt af alle timer</span></div><div><b>${es.length}</b><span>medarbejdere på løn</span></div></div>`}
  ${o.cost===false?'':` <div class="panel"><div class="row"><h3>Lønomkostning pr. arbejdsland, 12 måneder</h3><span class="small mute">kr. · bruttoløn + arbejdsgiverbidrag</span></div>${lineChart(cost,{wide:1,fmt:v=>kr0(v)+' kr.',ax:kT,title:'Lønomkostning pr. arbejdsland',h:260,narrow:o.narrow})}</div>`}
  <div class="cols"><div class="panel"><h3>Solgte timer pr. arbejdsland</h3>${lineChart(hw,{fmt:kr0,unit:' t',title:'Solgte timer pr. arbejdsland',narrow:o.narrow})}</div><div class="panel"><h3>Solgte timer pr. medarbejders hjemland</h3>${lineChart(hh,{fmt:kr0,unit:' t',title:'Solgte timer pr. hjemland',narrow:o.narrow})}</div></div>`;}
+/* Mand i gang: solgte timer ÷ 37 pr. uge */
+const WK=Array.from({length:26},(_,i)=>23+i),WEST=[44];
+const kr1=v=>v.toLocaleString('da-DK',{minimumFractionDigits:1,maximumFractionDigits:1});
+const wkF=(w,no)=>{if(!no&&w>=29&&w<=31)return .3;if(!no&&w===28)return .8;if(!no&&w===42)return .8;if(no&&w===30)return .5;return no?.78+.22*(w-23)/25:.9+.1*(w-23)/25;};
+const eWorkW=(e,w)=>e.id==='M001'?(w>=36?'Norge':'Danmark'):eWork(e);
+const eStartW=e=>{const d=new Date(pDate(e.start)+'T00:00:00Z'),j=new Date(Date.UTC(d.getUTCFullYear(),0,4)),wk=1+Math.round(((d-j)/864e5-3+((j.getUTCDay()+6)%7))/7);return d.getUTCFullYear()<2026?0:wk;};
+function migData(es,key){const g={},tot=WK.map(()=>0),hrs=WK.map(()=>0);
+ WK.forEach((w,i)=>es.forEach(e=>{if(eStartW(e)>w)return;const no=eWorkW(e,w)==='Norge',k=key==='home'?eHome(e):eWorkW(e,w),h=eSold(e)*37/160.33*wkF(w,no);(g[k]=g[k]||WK.map(()=>0))[i]+=h/37;tot[i]+=h/37;hrs[i]+=h;}));
+ WEST.forEach(w=>{const i=WK.indexOf(w);Object.values(g).concat([tot,hrs]).forEach(a=>{a[i]=(a[i-1]+a[i-2]+a[i-3]+a[i-4])/4;});});
+ const S=Object.keys(CCOL).filter(k=>g[k]).map(k=>({n:k,c:CCOL[k],v:g[k].map(v=>Math.round(v*10)/10)}));S.push({n:'I alt',c:'#3d3d3d',dash:1,v:tot.map(v=>Math.round(v*10)/10)});return {S,hrs};}
+function migChart(es,key,o={}){const {S}=migData(es,key);return lineChart(S,{wide:1,narrow:o.narrow,fmt:kr1,ax:v=>v%1?kr1(v):kr0(v),labels:WK.map(w=>'U'+w),tl:WK.map(w=>'Uge '+w),est:WEST.map(w=>WK.indexOf(w)),title:'Mand i gang',h:240});}
+function migBlock(es,o={}){return `<div class="panel"><div class="row"><h3>Mand i gang uge for uge pr. arbejdsland og i alt</h3><span class="small mute">Solgte timer ÷ 37 · åbne punkter = skønnet (ingen timesedler)</span></div>${migChart(es,'work',o)}</div>
+ <div class="panel"><div class="row"><h3>Mand i gang uge for uge pr. medarbejders hjemland og i alt</h3><span class="small mute">Åbne punkter = skønnet (ingen timesedler)</span></div>${migChart(es,'home',o)}</div>`;}
+function migKpi(es){const {S}=migData(es,'work'),N=WK.length-1,t=S.find(s=>s.n==='I alt').v[N],ab={Danmark:'DK',Norge:'NO',Polen:'PL',Filippinerne:'PH',Andre:'Andre'};
+ return `<div><b>${kr1(t)}</b><span>mand i gang, uge ${WK[N]}${WEST.includes(WK[N])?' (skønnet)':''}<br>${S.filter(s=>s.n!=='I alt').map(s=>ab[s.n]+' '+kr1(s.v[N])).join(' · ')}</span></div>`;}
 const PROJ={M001:'P-NO-14',M002:'P-NO-14',M003:'P-512',M004:'P-512',M007:'P-512',M008:'P-512',M006:'P-GLO-3',M010:'P-GLO-3',M013:'P-ESB-7',M014:'P-ESB-7',M009:'INTERN',M011:'INTERN',M012:'INTERN'};
 const PRN={'P-NO-14':['Vestvik Verft, el-installation','Vestvik Verft AS (NO)'],'P-512':['Nybygning 512, Værft Frederikshavn','Nordsø Værft A/S'],'P-GLO-3':['Køleanlæg, Glostrup','Vestegnens Køl ApS'],'P-ESB-7':['Skibsreparation, Esbjerg Havn','Esbjerg Marine Service A/S'],INTERN:['Intern tid (ledelse og administration)','–']};
-const SOON=[];let revMsg='';
+const SOON=[];let revMsg='',migKey='work',migPer='uge';
 RP.splice(0,RP.length,
  {id:'ledelse',t:'Ledelsesrapport',d:'Forside med nøgletal og grafer, og tabeller bagefter'},
  {id:'omk',t:'Lønomkostning pr. selskab, måned og arbejdssted',d:'Bruttoløn og arbejdsgiverbidrag, pr. time'},
  {id:'projekt',t:'Lønomkostning pr. projekt',d:'Timer og lønomkostning fordelt på projekt og kunde'},
  {id:'timer',t:'Solgte timer pr. arbejdsland og hjemland',d:'Solgte og interne timer, andel solgt'},
+ {id:'mig',t:'Mand i gang',d:'Solgte timer ÷ 37 pr. uge eller måned, pr. land og i alt'},
  {id:'journal',t:'Lønjournal',d:'Alle lønarter pr. medarbejder for perioden'},
  {id:'lonsum',t:'Lønsum pr. selskab og afdeling',d:'Bruttoløn, pension og ferie pr. fag'},
  {id:'pension',t:'Pension pr. selskab og udbyder',d:'AP Pension (timelønnede) og Danica Pension (funktionærer)'},
@@ -914,7 +931,18 @@ rRows=function(){
   const r=Object.entries(g).sort().map(([k,a])=>{const [c,l]=k.split('|'),o=omk(a);return [CO[c],mk,l,a.length,kr0(o.hr),kr(o.gr),kr(o.pe),kr(o.at),kr(o.fe),kr(o.an),kr(o.tot),kr(o.tot/o.hr)];});
   const o=omk(es);r.push(['I alt','','',es.length,kr0(o.hr),kr(o.gr),kr(o.pe),kr(o.at),kr(o.fe),kr(o.an),kr(o.tot),kr(o.tot/(o.hr||1))]);
   const note='Lønomkostning er bruttoløn plus arbejdsgiverens bidrag: pension, ATP, feriegodtgørelse og norsk arbeidsgiveravgift (14,1 % for Scan Con Teknik ApS i Haugesund, eksempelsats). AUB, AES, Barsel.dk og finansieringsbidrag opkræves kvartalsvis og er ikke med.';
-  return [h,r,3,note,rSel==='ledelse'?chartBlock(es,{narrow:1})+'<h3 style="margin:6px 0 0">Lønomkostning pr. selskab og arbejdssted</h3>':''];}
+  return [h,r,3,note,rSel==='ledelse'?chartBlock(es,{narrow:1})+migBlock(es,{narrow:1})+'<h3 style="margin:6px 0 0">Lønomkostning pr. selskab og arbejdssted</h3>':''];}
+ if(rSel==='mig'){const all=inRun.filter(e=>rCo==='alle'||e.co===rCo),{S,hrs}=migData(all,migKey),cs=S.map(s=>s.n);let rows;
+  if(migPer==='uge')rows=WK.map((w,i)=>[`Uge ${w}`,...S.map(s=>s.v[i]),hrs[i],WEST.includes(w)?'Skønnet':'Timesedler']).reverse();
+  else{const MO=[['Juni',[23,26],22],['Juli',[27,31],23],['August',[32,35],21],['September',[36,40],22],['Oktober',[41,44],22],['November',[45,48],21]];
+   rows=MO.map(([m,[a,b],wd])=>{const ix=WK.map((w,i)=>w>=a&&w<=b?i:-1).filter(i=>i>=0),h=ix.reduce((s2,i)=>s2+hrs[i],0),fac=wd/5;return [m+' 2026',...S.map(s=>Math.round(ix.reduce((s2,i)=>s2+s.v[i]*37,0)/37/fac*10)/10),h,ix.some(i=>WEST.includes(WK[i]))?'Delvist skønnet':'Timesedler'];}).reverse();}
+  const h=[migPer==='uge'?'Uge':'Måned',...cs,'Solgte timer','Status'],nc=cs.length;
+  const r=rows.map(x=>[x[0],...x.slice(1,nc+1).map(kr1),kr0(x[nc+1]),x[nc+2]==='Timesedler'?'<span class="pill k">Timesedler</span>':`<span class="pill s">${x[nc+2]}</span>`]);
+  const avg=k=>rows.reduce((s2,x)=>s2+x[k],0)/rows.length,mx=k=>Math.max(...rows.map(x=>x[k]));
+  r.push(['<b>Gennemsnit</b>',...cs.map((c,k)=>'<b>'+kr1(avg(k+1))+'</b>'),'<b>'+kr0(avg(nc+1))+'</b>','']);r.push(['<b>Højeste</b>',...cs.map((c,k)=>'<b>'+kr1(mx(k+1))+'</b>'),'<b>'+kr0(mx(nc+1))+'</b>','']);
+  const tg=(v,cur,l,a)=>`<button class="chip" data-${a}="${v}" aria-pressed="${cur===v}">${l}</button>`;
+  return [h,r,1,`Mand i gang = solgte timer ÷ 37 pr. uge. Pr. måned divideres med hverdage ÷ 5. Grundlaget er timesedlerne; en uge uden timesedler skønnes som gennemsnittet af de 4 foregående uger. Uge 44 mangler timesedler i demoen.`,
+   `<div class="chips">${tg('work',migKey,'Pr. arbejdsland','migk')}${tg('home',migKey,'Pr. hjemland','migk')}<span style="width:12px"></span>${tg('uge',migPer,'Pr. uge (26 uger)','migp')}${tg('md',migPer,'Pr. måned','migp')}</div><div class="panel">${migChart(all,migKey,{narrow:1})}<p class="small mute" style="margin:4px 0 0">Stiplet linje = i alt. Åbne punkter = skønnet (ingen timesedler).</p></div>`];}
  if(rSel==='projekt'){const g={};es.forEach(e=>{const k=PROJ[e.id]||'INTERN';(g[k]=g[k]||[]).push(e);});const h=['Projekt','Kunde','Selskaber','Medarb.','Timer','Lønomkostning','Pr. time'];
   const r=Object.entries(g).sort((a,b)=>a[0]==='INTERN'?1:b[0]==='INTERN'?-1:a[0]<b[0]?-1:1).map(([k,a])=>{const o=omk(a);return [`<b>${PRN[k][0]}</b><span class="small mute" style="display:block">${k}</span>`,PRN[k][1],[...new Set(a.map(e=>CO[e.co].replace(/ (ApS|A\/S)$/,'')))].join(', '),a.length,kr0(o.hr),kr(o.tot),kr(o.tot/o.hr)];});
   const o=omk(es);r.push(['I alt','','',es.length,kr0(o.hr),kr(o.tot),kr(o.tot/(o.hr||1))]);return [h,r,3,'Timerne kommer fra tidsregistreringen i LeanPoint. Intern tid er ledelse, HR og projektledelse, som ikke faktureres.'];}
@@ -1231,6 +1259,7 @@ $('#page').addEventListener('click',e=>{const t=e.target;const y=window.scrollY,
  if(b=t.closest('[data-oafvis]')){const m=REVIEW.splice(+b.dataset.oafvis,1)[0];REM.forEach(r=>{if(r.k===m.id||(r.k==='rev'&&!REVIEW.length))r.gone=1;});oMsg=`Mailen "${esc(m.s)}" er afvist og flyttet til Behandlet uden at ændre nogen sag.`;return re();}
 });
 $('#page').addEventListener('click',e=>{if(e.target.closest('[data-revzip]')){revMsg=`I demoen dannes ingen fil. I programmet hentes revisorpakke-2026-${rCo==='alle'?'alle':rCo}.zip med alle 10 dele.`;show('rapporter');}});
+$('#page').addEventListener('click',e=>{const b=e.target.closest('[data-migk],[data-migp]');if(!b)return;if(b.dataset.migk)migKey=b.dataset.migk;else migPer=b.dataset.migp;const y=window.scrollY;show('rapporter');window.scrollTo(0,y);});
 const layer=$('#layer');
 layer.addEventListener('click',e=>{if(e.target.closest('[data-kprint]'))window.print();});
 const close=()=>{layer.innerHTML='';};
