@@ -239,6 +239,13 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
 .shotbar{display:flex;gap:6px;align-items:center;background:var(--soft);padding:8px 12px;font-size:12px;color:var(--mute)}
 .shotbar i{width:10px;height:10px;border-radius:50%;background:var(--lp-border-strong);display:inline-block}
 .shotbar span{margin-left:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mh{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:6px;font-weight:400}
+.mdir{flex:none;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--soft);color:var(--mute)}
+.mdir.in{background:#E0F2FE;color:#0C4A6E}
+.mauto{display:block;color:#14532D;margin-top:2px}
+.sub2{border:1px solid var(--lp-border);border-radius:10px;padding:12px}
+.sub2 h4{margin:0 0 10px;font-size:14px;color:var(--head)}
+.sub2 .fgrid{grid-template-columns:1fr}
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 
 .topbar .tabs{display:none}
@@ -569,7 +576,7 @@ function dashView(){
  const bars=(rows,max,col)=>rows.map(([l,v,c,lab])=>`<div class="hb" title="${esc(l)}: ${lab||v}"><span>${l}</span><span class="track"><span style="width:${Math.max(3,v/max*100)}%;background:${c||col}"></span></span><b>${lab||v}</b></div>`).join('');
  const nat={};run.forEach(e=>nat[e.nat]=(nat[e.nat]||0)+1);
  const pr=['KRITISK','HØJ','MIDDEL','LAV','AI'],pc={KRITISK:'#DC2626','HØJ':'#EA580C',MIDDEL:'#D97706',LAV:'#64748B',AI:'#0F76BF'};
- const INT=[['LeanPoint (tid og stamdata)','a','Mangler API-nøgle'],['Danske Bank (betaling)','a','Mangler SFTP og PGP'],['Skattestyrelsen (eIndkomst)','a','Mangler SFG-aftale'],['Skatteetaten (a-melding)','a','Mangler Maskinporten'],['AP Pension og Danica Pension','s','Mangler aftalenumre'],['e-conomic (bogføring)','a','Mangler adgang'],['Digital Post (lønsedler)','a','Mangler aftale'],['AI-kontrol','a','Mangler nøgle'],['Regelkontrol og revisionsspor','k','Klar']];
+ const INT=[['LeanPoint (tid og stamdata)','a','Mangler API-nøgle'],['Danske Bank (betaling)','a','Mangler SFTP og PGP'],['Skattestyrelsen (eIndkomst)','a','Mangler SFG-aftale'],['Skatteetaten (a-melding)','a','Mangler Maskinporten'],['AP Pension og Danica Pension','s','Mangler aftalenumre'],['e-conomic (bogføring)','a','Mangler adgang'],['Digital Post (lønsedler)','a','Mangler aftale'],['Onboarding-postkasse','a','Mangler adgangskoder'],['AI-kontrol','a','Mangler nøgle'],['Regelkontrol og revisionsspor','k','Klar']];
  return `${ph('Dashboard','November 2026 · alle fire selskaber','<button class="btn ghost" data-go="rapporter">Rapporter</button>')}
  <div class="figs"><div><b>${kr0(gross)}</b><span>kr. bruttolønsum november</span></div><div><b>${run.length}</b><span>medarbejdere i lønkørslen</span></div><div><b>${kr0(net)}</b><span>kr. netto til udbetaling 30.11</span></div><div><b>${of.length}</b><span>åbne fund, ${of.filter(f=>f.p==='KRITISK'||f.p==='HØJ').length} haster</span></div><div><b>${soon}</b><span>frister de næste 14 dage</span></div></div>
  <div class="cols cos">${COS.map(co).join('')}</div>
@@ -699,10 +706,10 @@ const OC=[
  {id:'O3',n:'Rodel Aquino',route:'PH',co:'J',job:'Skibsmontør',month:46500,start:'2027-04-05',prev:'',prevLast:'',pass:'2032-02-11',permitTo:'2031-04-04',ok:'',mail:'rodel.aquino@eksempel.ph',bureau:'PH-bureau (fiktivt)',bio:null,
   done:{REKRUTTERINGSVEJ:'2026-11-15',DMW_AKKREDITERING:'2026-11-26'}}];
 const OMAIL=[
- {c:'O1',to:'Jerome Santos <jerome.santos@eksempel.dk>',s:'Velkommen til Scan Con: papirer til din ansøgning',a:['SIRI-dokumentliste.pdf','Fuldmagt.pdf'],st:'sendt',t:'24.11.2026 10.15',nw:false},
- {c:'O3',to:'PH-bureau (fiktivt) <jobs@bureau.eksempel.ph>',s:'Job order: Skibsmontør, Job2Sea ApS',a:['Job-order.pdf','Kontraktudkast.pdf'],st:'sendt',t:'26.11.2026 09.30',nw:false},
- {c:'O1',to:'Migrant Workers Office <mwo@eksempel.ph>',s:'Verification of new employment contract: Jerome Santos',a:['Følgebrev-MWO.pdf','Kontrakt.pdf'],st:'afventer',t:'',nw:true},
- {c:'O2',to:'Maria Clara Dizon <maria.dizon@eksempel.pl>',s:'Your move to Denmark: next steps',a:['SIRI-dokumentliste.pdf','Fuldmagt.pdf'],st:'afventer',t:'',nw:true}];
+ {c:'O1',to:'Jerome Santos <jerome.santos@eksempel.dk>',s:'Velkommen til Scan Con: papirer til din ansøgning',a:['SIRI-dokumentliste.pdf','Fuldmagt.pdf'],st:'sendt',t:'24.11.2026 10.15',nw:false,step:'SIRI_FULDMAGT'},
+ {c:'O3',to:'PH-bureau (fiktivt) <jobs@bureau.eksempel.ph>',s:'Job order: Skibsmontør, Job2Sea ApS',a:['Job-order.pdf','Kontraktudkast.pdf'],st:'sendt',t:'26.11.2026 09.30',nw:false,step:'PH_JOB_ORDER'},
+ {c:'O1',to:'Migrant Workers Office <mwo@eksempel.ph>',s:'Verification of new employment contract: Jerome Santos',a:['Følgebrev-MWO.pdf','Kontrakt.pdf'],st:'afventer',t:'',nw:true,step:'PH_MWO_NY_KONTRAKT'},
+ {c:'O2',to:'Maria Clara Dizon <maria.dizon@eksempel.pl>',s:'Your move to Denmark: next steps',a:['SIRI-dokumentliste.pdf','Fuldmagt.pdf'],st:'afventer',t:'',nw:true,step:'SIRI_FULDMAGT'}];
 let oSel='O1',oTab='trin',oMsg='',oNew=0;const PR={};
 const oCase=()=>OC.find(c=>c.id===oSel);
 function oSteps(c){
@@ -730,7 +737,7 @@ function oStepRow(c,s){
  let act='';
  if(s.id==='SIRI_BIOMETRI'&&!s.done){act=c.route==='PH'?'<span class="small mute">Tages på ambassaden i Manila. Medarbejderen får link og påmindelse.</span>':(c.bio?`<span class="small"><b>Booket ${c.bio.t}, ${c.bio.br}</b></span> <button class="btn ghost" data-obio>Markér som optaget</button>`:`<span class="small mute">Ingen tid booket. Første ledige tid på nærmeste SIRI-filial inden for 14 dage.</span> <button class="btn" data-obook>Book tid (robot)</button>`);}
  else if(!s.done&&(s.st==='KLAR'||s.st==='FORSINKET')){if(s.ch==='PORTALROBOT')act='<button class="btn ghost" data-otab="portal">Kør i portalen</button>';else if(s.ch==='MAIL')act='<button class="btn ghost" data-otab="mail">Se udbakken</button>';else if(s.st!=='LOEBENDE')act=`<button class="btn ghost" data-odone="${s.id}">Markér færdig</button>`;}
- return `<tr${s.id==='SIRI_BIOMETRI'?' style="background:var(--lp-accent-soft)"':''}><td data-l="Trin"><b>${s.t}</b>${s.done?`<span class="small mute" style="display:block">Færdig ${dkD(s.done)}</span>`:''}${act?`<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${act}</div>`:''}</td><td data-l="Frist">${s.dl?dkD(s.dl):'Løbende'}</td><td data-l="Hvem">${s.who}</td><td data-l="Kanal"><span class="pill l">${CHN[s.ch]}</span></td><td data-l="Status"><span class="pill ${SP[s.st][0]}">${SP[s.st][1]}</span></td></tr>`;}
+ return `<tr${s.id==='SIRI_BIOMETRI'?' style="background:var(--lp-accent-soft)"':''}><td data-l="Trin"><b>${s.t}</b>${s.done?`<span class="small mute" style="display:block">Færdig ${dkD(s.done)}</span>`:''}${mailHist(c,s.id)}${act?`<div style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">${act}</div>`:''}</td><td data-l="Frist">${s.dl?dkD(s.dl):'Løbende'}</td><td data-l="Hvem">${s.who}</td><td data-l="Kanal"><span class="pill l">${CHN[s.ch]}</span></td><td data-l="Status"><span class="pill ${SP[s.st][0]}">${SP[s.st][1]}</span></td></tr>`;}
 const ODOC=[['siri','SIRI-dokumentliste','Data og bilag til ansøgningen'],['mwo','Følgebrev til Migrant Workers Office','Anmodning om verifikation af kontrakten'],['fuld','Fuldmagt til SIRI','Medarbejderen giver Scan Con lov til at søge'],['guide','Ankomstguide','På engelsk: bolig, CPR, bank, MitID, sikkerhed'],['hr','HR-tjekliste','Alle trin med frister']];
 function oDocBody(c,k){const ss=oSteps(c);
  if(k==='siri')return `<h3>Fast track: ${c.n}</h3><dl class="kv"><dt>Arbejdsgiver</dt><dd>${CO[c.co]}</dd><dt>Stilling</dt><dd>${c.job}</dd><dt>Løn</dt><dd>${kr0(c.month)} kr./md.</dd><dt>Startdato</dt><dd>${dkD(c.start)}</dd><dt>Ordning</dt><dd>Fast track, beløbsspor</dd><dt>Overenskomst</dt><dd>${c.ok||'Mangler'}</dd></dl><p><b>Bilag</b></p><ul><li>Pas, alle sider med stempler</li><li>Underskrevet kontrakt med DMW-tillæg</li><li>Fuldmagt fra medarbejderen</li>${c.route!=='PH'?'<li>Nuværende opholdskort</li>':''}<li>Kvittering for gebyr</li><li>Eksamens- og svendebeviser</li></ul>`;
@@ -754,7 +761,7 @@ function oPortal(c){
  ${st==='sent'?`<p class="small" style="margin-top:10px"><span class="pill k">Indsendt</span> Kvittering gemt i sagen.</p>`:''}</div>`;}
 function onbView(){
  const c=oCase(),ss=oSteps(c),w=oWarn(c),[ok,why]=oStart(c),late=ss.filter(s=>s.st==='FORSINKET').length;
- const tabs=[['trin','Trin'],['docs','Dokumenter'],['mail','Udbakke og maillog'],['portal','Portalkørsel']];
+ const tabs=[['trin','Trin'],['docs','Dokumenter'],['ind','Indbakke'],['gen','Til gennemsyn ('+REVIEW.length+')'],['pam','Påmindelser'],['mail','Udbakke og maillog'],['portal','Portalkørsel']];
  let body='';
  if(oTab==='trin')body=OGR.map(g=>{const gs=ss.filter(s=>s.g===g);if(!gs.length)return '';return `<div class="scroll"><table class="stack"><thead><tr><th>${g}</th><th>Frist</th><th>Hvem</th><th>Kanal</th><th>Status</th></tr></thead><tbody>${gs.map(s=>oStepRow(c,s)).join('')}</tbody></table></div>`;}).join('')
   +`<div class="panel"><h3>Løbende pligter</h3><ul class="small" style="margin:8px 0 0;padding-left:18px"><li>SIRI underrettes inden 14 dage, hvis løn, stilling eller arbejdssted ændres, og ved fratrædelse. Det er et krav i fast track-certificeringen.</li><li>Forlængelse søges 90 dage før tilladelsen udløber ${dkD(c.permitTo)}, dvs. senest ${dkD(addD(c.permitTo,-90))}.</li><li>Fuld løn til dansk konto uden modregning. Bolig og transport opkræves separat.</li><li>Før udsendelse til Norge: UDI-tilladelse og anmeldelse af nyt arbejdsland til DMW.</li></ul></div>`;
@@ -762,6 +769,7 @@ function onbView(){
  if(oTab==='mail')body=`<div class="note" style="margin:0">Afsender <b>onboarding@scan-con.dk</b>, sendt via Scan Cons egen Exchange (SMTP med TLS). Første mail til en ny modtager skal godkendes. SIRI, Skattestyrelsen, Virk, UDI og DMW Online får aldrig mail; de går via portal eller fremmøde.</div>
   <div class="scroll"><table class="stack"><thead><tr><th>Modtager</th><th>Emne</th><th>Vedhæftet</th><th>Status</th></tr></thead><tbody>${OMAIL.map((m,i)=>`<tr${m.c===oSel?' style="background:var(--lp-accent-soft)"':''}><td data-l="Modtager">${esc(m.to)}<span class="small mute" style="display:block">${OC.find(x=>x.id===m.c).n}</span></td><td data-l="Emne">${esc(m.s)}</td><td data-l="Vedhæftet" class="small">${m.a.join('<br>')}</td><td data-l="Status">${m.st==='sendt'?`<span class="pill k">Sendt ${m.t}</span>`:`<span class="pill s">Ny modtager: afventer godkendelse</span><div style="margin-top:6px"><button class="btn" data-omail="${i}">Godkend og send</button></div>`}</td></tr>`).join('')}</tbody></table></div>`;
  if(oTab==='portal')body=oPortal(c);
+ if(oTab==='ind')body=inboxTab();if(oTab==='gen')body=reviewTab();if(oTab==='pam')body=remTab();
  return `${ph('Ansættelser','Filippinske medarbejdere · fast track · '+OC.length+' sager','<button class="btn" data-onew>+ Ny ansættelse</button>')}
  ${oMsg?`<div class="note" style="margin:0">${oMsg}</div>`:''}
  <div class="chips">${OC.map(x=>`<button class="chip" data-ocase="${x.id}" aria-pressed="${x.id===oSel}">${x.n} · ${dkD(x.start).slice(0,5)}</button>`).join('')}</div>
@@ -773,6 +781,44 @@ function onbView(){
  ${body}`;
 }
 XV.onboarding=onbView;
+/* ---------- INDBAKKE onboarding@scan-con.dk ---------- */
+const ITYPE={AFGOERELSE:['k','Afgørelse'],AFSLAG:['a','Afslag'],DOKUMENTKRAV:['h','Dokumentkrav'],TID_BEKRAEFTET:['k','Tid bekræftet'],KVITTERING:['k','Kvittering'],RETUR:['a','Retur'],SVAR:['l','Svar'],UKENDT:['l','Ukendt']};
+const INBOX=[
+ {id:'i1',from:'SIRI <noreply@siri.eksempel.dk>',sk:'SIRI',ty:'KVITTERING',ok:1,c:'O1',step:'SIRI_ANSOEGNING',s:'Kvittering for modtaget ansøgning FT1-2026-114233',a:['Kvittering.pdf'],t:'25.11.2026 14.02',auto:'Ansøgningen er markeret som indsendt 25.11.2026, og biometrifristen er sat til 09.12.2026.'},
+ {id:'i2',from:'Jerome Santos <jerome.santos@eksempel.dk>',sk:'Medarbejder',ty:'SVAR',ok:1,c:'O1',step:'SIRI_FULDMAGT',s:'Re: Velkommen til Scan Con: papirer til din ansøgning',a:['Fuldmagt-underskrevet.pdf','Pas-alle-sider.pdf'],t:'24.11.2026 19.40',auto:'Fuldmagt og pas er gemt i sagen. Trinnet er markeret færdigt.'},
+ {id:'i3',from:'PH-bureau (fiktivt) <jobs@bureau.eksempel.ph>',sk:'Bureau',ty:'SVAR',ok:1,c:'O3',step:'PH_JOB_ORDER',s:'Re: Job order: Skibsmontør, Job2Sea ApS',a:[],t:'27.11.2026 03.15',auto:'Bureauet har sendt job order til DMW. Bemærkningen er lagt på trinnet.'},
+ {id:'i4',from:'Migrant Workers Office <mwo@eksempel.ph>',sk:'MWO',ty:'DOKUMENTKRAV',ok:1,c:'O3',step:'PH_KONTRAKTVERIFIKATION',s:'Contract verification: additional document required, Rodel Aquino',a:['MWO-brev.pdf'],t:'27.11.2026 08.51',auto:'MWO kræver, at kontrakten nævner overenskomsten. Fristen 12.12.2026 er læst fra brevet, og der er oprettet en påmindelse.'},
+ {id:'i5',from:'Mail Delivery System <postmaster@scan-con.dk>',sk:'Medarbejder',ty:'RETUR',ok:1,c:'O3',step:'KONTRAKT',s:'Kunne ikke leveres: rodel.aquino@eksempel.ph',a:[],t:'28.11.2026 07.05',auto:'Adressen virker ikke. Sagsansvarlig er bedt om at hente en ny adresse via WhatsApp.'}];
+const REVIEW=[
+ {id:'g1',from:'SIRI Sagsbehandling <siri-dk@post-eksempel.com>',sk:'SIRI',ty:'UKENDT',ok:0,why:'Mulig falsk afsender',det:'Udgiver sig for at være SIRI, men afsenderen er ikke godkendt (DMARC fejlet). Indeholder et betalingslink.',s:'Betal gebyr inden 24 timer, ellers afvises sagen',a:[],t:'28.11.2026 06.30'},
+ {id:'g2',from:'J. Reyes <j.reyes@eksempel.ph>',sk:'Ukendt',ty:'UKENDT',ok:1,why:'Ukendt afsender',det:'Adressen findes ikke på nogen sag.',s:'Application for welder job',a:['CV.pdf'],t:'27.11.2026 22.10'},
+ {id:'g3',from:'Maria Clara Dizon <maria.dizon@eksempel.pl>',sk:'Medarbejder',ty:'SVAR',ok:1,why:'Følsomt indhold',det:'Vedhæftet lægeerklæring med helbredsoplysninger. Skal ses af en person, før den gemmes.',s:'Lægeerklæring',a:['Laegeerklaering.pdf'],t:'28.11.2026 09.02',c:'O2'},
+ {id:'g4',from:'SIRI <noreply@siri.eksempel.dk>',sk:'SIRI',ty:'AFGOERELSE',ok:1,why:'Ingen sag',det:'Sagsnummeret FT1-2026-099812 passer ikke til nogen sag i programmet.',s:'Afgørelse i sag FT1-2026-099812',a:['Afgoerelse.pdf'],t:'26.11.2026 11.47'}];
+const REM=[
+ {to:'Sagsansvarlig',p:'HØJ',dl:'2026-12-09',src:'Beregnet: ansøgning + 14 dage',c:'O1',txt:'Book tid til biometri. Uden biometri bortfalder ansøgningen.',k:'bio'},
+ {to:'Medarbejder via WhatsApp',p:'MIDDEL',dl:'2026-12-09',src:'Beregnet: ansøgning + 14 dage',c:'O1',txt:'Husk pas og opholdskort til biometri. Tid og adresse sendes, når den er booket.',k:'bio'},
+ {to:'Sagsansvarlig',p:'HØJ',dl:'2026-12-12',src:'Læst fra brevet fra MWO',c:'O3',txt:'Send kontrakt, der nævner TEKNIQ Industri/VVS, til Migrant Workers Office.'},
+ {to:'Sagsansvarlig',p:'MIDDEL',dl:'2026-11-30',src:'Mail kom retur',c:'O3',txt:'Hent ny mailadresse via WhatsApp. Kontrakten er ikke leveret.'},
+ {to:'Administrator',p:'HØJ',dl:'2026-11-28',src:'Til gennemsyn',c:null,txt:'Mulig falsk afsender, der udgiver sig for SIRI. Afvis mailen, og klik ikke på linket.',k:'g1'},
+ {to:'Administrator',p:'MIDDEL',dl:'2026-11-29',src:'Til gennemsyn',c:null,txt:'Mails i Til gennemsyn venter på en beslutning.',k:'rev'}];
+const PPILL={HØJ:'a',MIDDEL:'s',LAV:'l'};
+const admName=()=>VAL.om_admin||'Administrator (ikke valgt i Opsætning)';
+function mailHist(c,stepId){
+ const out=OMAIL.filter(m=>m.c===c.id&&m.step===stepId).map(m=>`<div class="mh"><span class="mdir">Ud</span><span><b>${m.st==='sendt'?m.t.slice(0,5):'Afventer'}</b> til ${esc(m.to.split(' <')[0])}: ${esc(m.s)}${m.a.length?`<span class="mute"> · ${m.a.join(', ')}</span>`:''}</span></div>`);
+ const inn=INBOX.filter(m=>m.c===c.id&&m.step===stepId).map(m=>`<div class="mh"><span class="mdir in">Ind</span><span><b>${m.t.slice(0,5)}</b> fra ${esc(m.from.split(' <')[0])}: ${esc(m.s)}${m.a.length?`<span class="mute"> · ${m.a.join(', ')}</span>`:''}<span class="mauto">Opdateret automatisk: ${m.auto}</span></span></div>`);
+ return out.concat(inn).join('');}
+function inboxTab(){return `<div class="note" style="margin:0">Programmet læser <b>onboarding@scan-con.dk</b> hvert 10. minut via IMAP med TLS, læser typen og fristen ud af brevet, opdaterer sagen og flytter mailen til <i>Behandlet</i>. Kun godkendte afsendere (SPF, DKIM og DMARC i orden) kan opdatere en sag. Resten lægges i <i>Til gennemsyn</i>.</div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Modtaget</th><th>Fra</th><th>Emne og opdatering</th><th>Type</th><th>Sag</th></tr></thead><tbody>${INBOX.map(m=>{const k=OC.find(x=>x.id===m.c);return `<tr${m.c===oSel?' style="background:var(--lp-accent-soft)"':''}><td data-l="Modtaget">${m.t}</td><td data-l="Fra">${esc(m.from.split(' <')[0])}<span class="small mute" style="display:block">${m.sk}</span>${m.ok?'<span class="pill k" style="margin-top:4px">Godkendt afsender</span>':''}</td><td data-l="Emne"><b>${esc(m.s)}</b>${m.a.length?`<span class="small mute" style="display:block">Vedhæftet: ${m.a.join(', ')}</span>`:''}<span class="small" style="display:block;margin-top:4px">${m.auto}</span></td><td data-l="Type"><span class="pill ${ITYPE[m.ty][0]}">${ITYPE[m.ty][1]}</span></td><td data-l="Sag">${k?`<button class="lnkbtn" data-ocase="${k.id}" data-otabto="trin">${k.n}</button>`:'–'}</td></tr>`;}).join('')}</tbody></table></div>`;}
+function reviewTab(){if(!REVIEW.length)return `<div class="panel"><h3>Til gennemsyn</h3><p class="small mute" style="margin-top:8px">Der er ingen mails, der venter.</p></div>`;
+ return `<div class="note" style="margin:0">Mails, som programmet ikke selv må behandle, ligger her til <b>${esc(admName())}</b>. Ingen af dem har ændret en sag.</div>
+ <div class="glist">${REVIEW.map((m,i)=>`<div class="find" style="padding:12px 14px"><div class="top"><span class="pill ${m.why==='Mulig falsk afsender'?'a':m.why==='Følsomt indhold'?'h':'s'}">${m.why}</span><b>${esc(m.s)}</b></div>
+ <p class="small" style="margin:6px 0">${esc(m.from)} · ${m.sk} · ${m.t}${m.a.length?' · '+m.a.join(', '):''} ${m.ok?'<span class="pill k">Godkendt afsender</span>':'<span class="pill a">Ikke godkendt afsender</span>'}</p>
+ <p class="small mute" style="margin:0 0 8px">${m.det}</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="rin" style="width:auto;min-height:38px" id="kn_${i}" aria-label="Vælg sag">${OC.map(x=>`<option value="${x.id}"${(m.c||'')===x.id?' selected':''}>${x.n}</option>`).join('')}</select><button class="btn ghost" data-oknyt="${i}"${m.ok?'':' disabled title="En falsk afsender kan ikke knyttes til en sag"'}>Knyt til sag</button><button class="btn ghost" data-oafvis="${i}">Afvis</button></div></div>`).join('')}</div>`;}
+function remTab(){const rs=REM.filter(r=>!r.gone).sort((a,b)=>a.dl<b.dl?-1:1);
+ return `<div class="note" style="margin:0">Påmindelser sendes til den sagsansvarlige på mail, til medarbejderen på WhatsApp og til administratoren for Til gennemsyn. Fristen læses fra brevet, når der står en; ellers regnes den ud fra trinnet.</div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Frist</th><th>Til</th><th>Prioritet</th><th>Påmindelse</th><th>Sag</th></tr></thead><tbody>${rs.map(r=>{const k=OC.find(x=>x.id===r.c);return `<tr${r.c===oSel?' style="background:var(--lp-accent-soft)"':''}><td data-l="Frist"><b>${dkD(r.dl)}</b><span class="small mute" style="display:block">${r.src}</span></td><td data-l="Til">${r.to==='Administrator'?'Administrator<span class="small mute" style="display:block">'+esc(admName())+'</span>':r.to}</td><td data-l="Prioritet"><span class="pill ${PPILL[r.p]}">${r.p}</span></td><td data-l="Påmindelse">${r.txt}</td><td data-l="Sag">${k?k.n:'–'}</td></tr>`;}).join('')}</tbody></table></div>`;}
+
 F.push(
  {p:'HØJ',c:'h',code:'ONBOARDING_OVERLAP',sev:'FEJL',who:null,frist:'01.02.2027',lvl:'HR',txt:'Maria Clara Dizon: sidste arbejdsdag hos den polske arbejdsgiver er 05.02.2027, men start hos Scan Con er 01.02.2027.',ai:'Hun må ikke arbejde for to arbejdsgivere på samme tid. Flyt starten til 08.02.2027, eller aftal en tidligere fratrædelse med den polske arbejdsgiver, før ansøgningen sendes.'},
  {p:'HØJ',c:'h',code:'ONBOARDING_LOEN_UNDER_GRAENSE',sev:'FEJL',who:null,frist:'03.01.2027',lvl:'Lønchef',txt:'Maria Clara Dizon: kontraktlønnen 45.800 kr./md. er under beløbsgrænsen på 46.000 kr./md.',ai:'SIRI giver afslag på fast track. Hæv lønnen til mindst 46.000 kr./md. og send en ny kontrakt via WhatsApp, før ansøgningen indsendes.'},
@@ -896,6 +942,10 @@ const G=[
  {id:'wa',page:'integrationer',t:'WhatsApp Business',d:'Udsendelse og godkendelse af kontrakter',target:'WhatsAppConfig (src/contracts/whatsapp.ts)',f:[
   ['wa_id','Phone number ID','phoneNumberId',{req:1}],['wa_tok','Access token','accessToken',{req:1,secret:1}],['wa_sec','App secret','appSecret',{req:1,secret:1}],
   ['wa_t1','Skabelon: kontrakt','templates.contract',{req:1}],['wa_t2','Skabelon: personalehåndbog','templates.handbook',{}],['wa_t3','Skabelon: påmindelse','templates.reminder',{}]]},
+ {id:'om',page:'integrationer',t:'Onboarding-postkasse (onboarding@scan-con.dk)',d:'Sender og læser mail for ansættelser via Scan Cons egen Exchange',target:'oplysninger/onboarding-mail.json + ONBOARDING_SMTP_PASSWORD / ONBOARDING_IMAP_PASSWORD',split:1,f:[
+  ['om_sh','Server','smtp.host',{req:1,v:'mail.scan-con.dk'}],['om_sp','Port','smtp.port',{req:1,v:'587'}],['om_st','Kryptering','smtp.tls',{type:'select',o:['STARTTLS (krævet)'],v:'STARTTLS (krævet)'}],['om_su','Brugernavn','smtp.user',{req:1,v:'onboarding@scan-con.dk'}],['om_spw','Adgangskode','ONBOARDING_SMTP_PASSWORD',{req:1,secret:1}],
+  ['om_ih','Server','imap.host',{req:1,v:'mail.scan-con.dk'}],['om_ip','Port','imap.port',{req:1,v:'993'}],['om_it','Kryptering','imap.tls',{type:'select',o:['TLS (krævet)'],v:'TLS (krævet)'}],['om_iu','Brugernavn','imap.user',{req:1,v:'onboarding@scan-con.dk'}],['om_ipw','Adgangskode','ONBOARDING_IMAP_PASSWORD',{req:1,secret:1}],
+  ['om_admin','Administrator for Til gennemsyn','reviewAdmin',{req:1,v:'Weronika'}],['om_int','Læs indbakken','pollMinutes',{type:'select',o:['Hvert 10. minut','Hvert 5. minut','Hvert 30. minut'],v:'Hvert 10. minut'}],['om_ca','CA-certifikat (internt Exchange-certifikat)','caFile',{ph:'fx /etc/scancon/exchange-ca.pem'}]]},
  {id:'ai',page:'integrationer',t:'Claude (AI-kontrol)',d:'Forklarer fund og skriver resumé; ser kun pseudonymer',target:'ANTHROPIC_API_KEY + ClaudeReviewer',f:[
   ['ai_key','API-nøgle','ANTHROPIC_API_KEY',{req:1,secret:1}],['ai_model','Model','ClaudeReviewer.model',{type:'select',o:['claude-opus-5-5','claude-sonnet-5-5'],v:'claude-opus-5-5'}],
   ['ai_dpa','Databehandleraftale godkendt','før produktion',{req:1,type:'select',o:['','Ja','Nej']}]]},
@@ -940,7 +990,7 @@ function fieldHtml([id,l,tg,o]){
  return `<div class="fld ${miss?'miss':''}"><label for="f_${id}">${l}${o.req?' <span class="req" aria-label="skal udfyldes">*</span>':''}</label>${ctl}<div class="tg"><code>${tg}</code>${o.secret?' · hemmelighed, vises aldrig igen':''}${miss?' · <b class="mtxt">Mangler</b>':''}</div>${o.hint?`<div class="hint">${o.hint}</div>`:''}</div>`;
 }
 function groupHtml(g){const st=gStat(g);return `<section class="scard" id="g_${g.id}"><div class="sh"><div><h3>${g.t}</h3><p class="small mute" style="margin:2px 0 0">${g.d}</p></div><span class="pill ${g.opt&&!st.done?'l':st.done?'k':'a'}">${g.opt&&!st.done?'Valgfri':st.done?'Klar':`Mangler ${st.n-st.ok} af ${st.n}`}</span></div>
- <div class="small mute" style="margin-bottom:10px">Gemmes i <code>${g.target}</code></div><div class="fgrid">${g.f.map(fieldHtml).join('')}</div>
+ <div class="small mute" style="margin-bottom:10px">Gemmes i <code>${g.target}</code></div>${g.split?`<div class="cols"><div class="sub2"><h4>Afsendelse (SMTP)</h4><div class="fgrid">${g.f.filter(f=>f[0].startsWith('om_s')).map(fieldHtml).join('')}</div></div><div class="sub2"><h4>Læsning (IMAP)</h4><div class="fgrid">${g.f.filter(f=>f[0].startsWith('om_i')&&f[0]!=='om_int').map(fieldHtml).join('')}</div></div></div><div class="fgrid" style="margin-top:14px">${g.f.filter(f=>!/^om_[si]/.test(f[0])||f[0]==='om_int').map(fieldHtml).join('')}</div>`:`<div class="fgrid">${g.f.map(fieldHtml).join('')}</div>`}
  <div class="row" style="justify-content:flex-start;margin-top:12px">${g.json?`<button class="btn ghost" data-json="${g.id}">Vis konfigurationsfil</button>`:''}${g.page==='integrationer'?`<button class="btn ghost" data-test="${g.id}">Test forbindelse</button>`:''}<span class="small" id="r_${g.id}"></span></div><pre class="cfg" id="j_${g.id}" hidden></pre></section>`;}
 function dbJson(){const v=k=>VAL[k]||'';const sec='(hemmelighed: indsættes fra hemmelighedsboksen)';
  return JSON.stringify({districtAgreementNumber:v('db_agr'),sftp:{host:v('db_host'),port:22,username:v('db_user'),privateKeyFile:v('db_ssh'),privateKeyPassphrase:sec,hostKeyFingerprint:v('db_fp'),outbox:'Outbox',inbox:'Inbox'},pgp:{privateKeyFile:v('db_pgp'),privateKeyPassphrase:sec,bankPublicKeyFile:v('db_bank')},uploadSuffix:'.xml.pgp',test:!v('db_test').startsWith('Nej'),
@@ -1039,10 +1089,17 @@ $('#page').addEventListener('click',e=>{const t=e.target,c=oCase();const y=windo
  if(b=t.closest('[data-odone]')){c.done[b.dataset.odone]=TODAY;oMsg='';return re();}
  if(t.closest('[data-obook]')){oTab='portal';oMsg='Robotten finder første ledige tid på nærmeste SIRI-filial inden for 14 dage. Start kørslen, og godkend MitID.';return re();}
  if(t.closest('[data-obio]')){c.done.SIRI_BIOMETRI=TODAY;acked.add('ONBOARDING_BIOMETRI_FRISTnull');oMsg='Biometrien er registreret som optaget.';return re();}
- if(b=t.closest('[data-oport]')){PR[c.id]=b.dataset.oport;if(b.dataset.oport==='sent'){if(!c.done.SIRI_SAGSID_GEBYR)c.done.SIRI_SAGSID_GEBYR=TODAY;else if(!c.done.SIRI_ANSOEGNING)c.done.SIRI_ANSOEGNING=TODAY;else{c.bio={t:'03.12.2026 kl. 10.20',br:'SIRI Aarhus'};c.done.SIRI_BIOMETRI_BOOK=TODAY;}PR[c.id]='idle';oTab='trin';oMsg=c.bio&&c.done.SIRI_BIOMETRI_BOOK===TODAY&&!c.done.SIRI_BIOMETRI?`Tid til biometri booket ${c.bio.t} hos ${c.bio.br}. Indkaldelsen er sendt til ${c.n.split(' ')[0]} på WhatsApp.`:'Indsendt, og kvitteringen er gemt i sagen. Bekræftelsen er sendt til medarbejderen på WhatsApp.';}return re();}
+ if(b=t.closest('[data-oport]')){PR[c.id]=b.dataset.oport;if(b.dataset.oport==='sent'){if(!c.done.SIRI_SAGSID_GEBYR)c.done.SIRI_SAGSID_GEBYR=TODAY;else if(!c.done.SIRI_ANSOEGNING)c.done.SIRI_ANSOEGNING=TODAY;else{c.bio={t:'03.12.2026 kl. 10.20',br:'SIRI Aarhus'};c.done.SIRI_BIOMETRI_BOOK=TODAY;INBOX.unshift({id:'ib'+c.id,from:'SIRI <noreply@siri.eksempel.dk>',sk:'SIRI',ty:'TID_BEKRAEFTET',ok:1,c:c.id,step:'SIRI_BIOMETRI',s:'Bekræftelse af tid til biometri',a:['Indkaldelse.pdf'],t:'28.11.2026 10.21',auto:'Tid til biometri bekræftet 03.12.2026, Aarhus. Medarbejderen har fået tid og adresse på WhatsApp.'});REM.forEach(r=>{if(r.c===c.id&&r.k==='bio'&&r.to==='Sagsansvarlig')r.gone=1;});REM.push({to:'Medarbejder via WhatsApp',p:'MIDDEL',dl:'2026-12-02',src:'Læst fra SIRI\'s bekræftelse',c:c.id,txt:'Påmindelse dagen før: biometri 03.12.2026 kl. 10.20, SIRI Aarhus. Medbring pas og opholdskort.'});}PR[c.id]='idle';oTab='trin';oMsg=c.bio&&c.done.SIRI_BIOMETRI_BOOK===TODAY&&!c.done.SIRI_BIOMETRI?`Tid til biometri booket ${c.bio.t} hos ${c.bio.br}. Indkaldelsen er sendt til ${c.n.split(' ')[0]} på WhatsApp.`:'Indsendt, og kvitteringen er gemt i sagen. Bekræftelsen er sendt til medarbejderen på WhatsApp.';}return re();}
  if(b=t.closest('[data-omail]')){const m=OMAIL[+b.dataset.omail];m.st='sendt';m.t='28.11.2026 10.12';oMsg=`Mailen er sendt fra onboarding@scan-con.dk. Modtageren er nu godkendt, så næste mail sendes automatisk.`;return re();}
  if(t.closest('[data-onew]')){oNew++;const id='N'+oNew;OC.push({id,n:'Ny medarbejder '+oNew,route:'DK',co:'C',job:'Svejser',month:46500,start:addD(TODAY,45),prev:'Nuværende arbejdsgiver',prevLast:addD(TODAY,40),pass:'2031-01-01',permitTo:'2030-12-31',ok:'TEKNIQ Industri/VVS',bio:null,done:{}});oSel=id;oTab='trin';oMsg='Ny sag oprettet med jobskifte i Danmark som standard. Ret vejen ovenfor, hvis medarbejderen kommer fra et andet EU-land eller Filippinerne.';return re();}
  if(b=t.closest('[data-odoc]'))return oDocView(b.dataset.odoc);
+});
+$('#page').addEventListener('click',e=>{const t=e.target;const y=window.scrollY,re=()=>{show('onboarding');window.scrollTo(0,y);};let b;
+ if(b=t.closest('[data-otabto]')){oTab=b.dataset.otabto;return re();}
+ if(b=t.closest('[data-oknyt]')){const i=+b.dataset.oknyt,m=REVIEW[i],cid=$('#kn_'+i).value,k=OC.find(x=>x.id===cid);REVIEW.splice(i,1);
+  INBOX.unshift({id:m.id,from:m.from,sk:m.sk,ty:m.ty,ok:m.ok,c:cid,step:m.ty==='AFGOERELSE'?'SIRI_AFGOERELSE':'NUV_TILLADELSE',s:m.s,a:m.a,t:m.t,auto:`Knyttet til sagen manuelt af ${admName()} ${dkD(TODAY)}.`});
+  if(!REVIEW.length)REM.forEach(r=>{if(r.k==='rev')r.gone=1;});oMsg=`Mailen er knyttet til ${k.n} og flyttet til Behandlet.`;return re();}
+ if(b=t.closest('[data-oafvis]')){const m=REVIEW.splice(+b.dataset.oafvis,1)[0];REM.forEach(r=>{if(r.k===m.id||(r.k==='rev'&&!REVIEW.length))r.gone=1;});oMsg=`Mailen "${esc(m.s)}" er afvist og flyttet til Behandlet uden at ændre nogen sag.`;return re();}
 });
 const layer=$('#layer');
 layer.addEventListener('click',e=>{if(e.target.closest('[data-kprint]'))window.print();});
