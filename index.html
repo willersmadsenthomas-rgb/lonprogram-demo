@@ -234,6 +234,7 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
 @media(max-width:760px){.cd{min-height:58px;padding:4px}.cd .ev,.cd .more{display:none}.cd .dots{display:flex}.toolbar .chips{margin-left:0!important}}
 .bt .pill{white-space:normal}.bt td{padding:10px 8px}.bt th{padding:10px 8px}
 @media print{body *{visibility:hidden}.kprint,.kprint *{visibility:visible}.kprint{position:absolute;left:0;top:0;width:100%;padding:20px}.kprint .btn{display:none}}
+.cos{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.cos{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.dot{transition:none}}
 
 .topbar .tabs{display:none}
@@ -288,12 +289,16 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
 
  <div class="band" style="padding-top:0">
   <div class="wrap">
-   <h2>De to selskaber kører med hver sin regelprofil</h2>
+   <h2>De fire selskaber kører med hver sin regelprofil</h2>
    <div class="cols">
-    <div class="panel co"><h3>Scan Con Construction</h3>
+    <div class="panel co"><h3>Scan Con Group A/S</h3>
+     <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>Ja, PensionDanmark</dd><dt>Barsel</dt><dd>DA Barsel</dd><dt>Hvem</dt><dd>Moderselskab: ledelse, økonomi og HR.</dd><dt>Mangler</dt><dd>CVR, SE-nr. og pensionsaftale</dd></dl></div>
+    <div class="panel co"><h3>Scan Con Construction ApS</h3>
      <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>Ja, PensionDanmark (aftalenummer mangler)</dd><dt>Barsel</dt><dd>DA Barsel</dd><dt>Hvem</dt><dd>Filippinske medarbejdere ansættes her. Egne opgaver i Norge som udsendelse.</dd><dt>Mangler</dt><dd>CVR, SE-nr. og overenskomst</dd></dl></div>
-    <div class="panel co"><h3>Scan Con Teknikk</h3>
+    <div class="panel co"><h3>Scan Con Teknik ApS</h3>
      <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>Ingen ordning. Bliver selskabet bundet af en overenskomst med pension, stopper lønkørslen med en FEJL.</dd><dt>Barsel</dt><dd>Barsel.dk</dd><dt>Hvem</dt><dd>Registreret bemanningsforetak i Norge: udsendelser er udlejning med norsk skat fra dag 1 og ligebehandling.</dd><dt>Mangler</dt><dd>CVR, SE-nr. og overenskomst</dd></dl></div>
+    <div class="panel co"><h3>Job2Sea ApS</h3>
+     <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>Ingen ordning</dd><dt>Barsel</dt><dd>Barsel.dk</dd><dt>Hvem</dt><dd>Montører og svejsere til skibe i danske havne.</dd><dt>Mangler</dt><dd>CVR, SE-nr. og overenskomst</dd></dl></div>
    </div>
    <p class="small mute" style="margin-top:12px">Polsk ansættelse (ZUS, PIT, PPK, umowa o pracę) er bygget, men der er ikke oprettet et polsk selskab i programmet endnu. I dag behandles polske medarbejdere som ansat i et af de danske selskaber.</p>
   </div>
@@ -303,7 +308,7 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
   <div class="wrap">
    <h2>Det skal på plads før første rigtige lønkørsel</h2>
    <ul class="todo">
-    <li><b>CVR og SE-nr.</b> for begge selskaber (lønsedlen kræver CVR)</li>
+    <li><b>CVR og SE-nr.</b> for alle fire selskaber (lønsedlen kræver CVR)</li>
     <li><b>LeanPoint:</b> API-dokumentation og nøgle (klienten er bygget, feltnavne er gæt)</li>
     <li><b>Danske Bank:</b> SFTP-adgang, PGP-nøgler og konti i DKK, PLN og NOK</li>
     <li><b>Skattestyrelsen:</b> SFG-aftale til eIndkomst og virksomhedscertifikat</li>
@@ -411,7 +416,7 @@ $('#showall').onclick=()=>{sel=null;drawRoute();};
 drawRoute();
 
 /* ---------- DEMO DATA (fiktiv) ---------- */
-const CO={C:'Scan Con Construction',T:'Scan Con Teknikk'};
+const CO={G:'Scan Con Group A/S',C:'Scan Con Construction ApS',T:'Scan Con Teknik ApS',J:'Job2Sea ApS'};const COS=['G','C','T','J'];const PEN={G:1,C:1};
 const NAT={DK:'Dansk',PL:'Polsk',PH:'Filippinsk',RO:'Rumænsk'};
 const E=[
  {id:'M001',n:'Mikkel Sørensen',nat:'DK',co:'T',job:'Elektriker',lang:'da',h:160.33,rate:182,ot:14,no:true,acct:'DK 5301 0001234567',st:'h',start:'03.02.2025',perm:'Ikke krævet (dansk)',note:'Udsendt til Vestvik Verft, Haugesund siden 01.09.2026. A1 fra Udbetaling Danmark til 30.06.2027. 89 dage i Norge i 2026.'},
@@ -423,12 +428,16 @@ const E=[
  {id:'M008',n:'Tomasz Zieliński',nat:'PL',co:'C',job:'Svejser',lang:'pl',h:160.33,rate:174,ot:8,acct:'DK 5301 000123456 (ugyldig)',st:'a',held:true,start:'18.08.2025',perm:'EU-borger, registreringsbevis til 2030',note:'Kontonummeret fejler kontrolcifferet. Lønnen holdes tilbage, til kontoen er rettet.'},
  {id:'M009',n:'Lars Kjær Holm',nat:'DK',co:'C',job:'Projektleder',lang:'da',month:54000,acct:'DK 0400 4012345678',st:'k',start:'01.01.2023',perm:'Ikke krævet (dansk)',note:''},
  {id:'M010',n:'Katarzyna Lewandowska',nat:'PL',co:'T',job:'Elektriker',lang:'pl',h:160.33,rate:176,ot:6,acct:'DK 5301 0007766554',st:'k',start:'02.06.2025',perm:'EU-borger, registreringsbevis til 2030',note:''},
+ {id:'M011',n:'Hanne Lund',nat:'DK',co:'G',job:'Økonomichef',lang:'da',month:52000,acct:'DK 2000 0123987654',st:'k',start:'01.08.2022',perm:'Ikke krævet (dansk)',note:'Godkender lønkørsler sammen med lønchefen.'},
+ {id:'M012',n:'Sofie Berg',nat:'DK',co:'G',job:'HR-konsulent',lang:'da',month:38500,acct:'DK 5301 0004433221',st:'k',start:'15.01.2024',perm:'Ikke krævet (dansk)',note:''},
+ {id:'M013',n:'Rasmus Vinther',nat:'DK',co:'J',job:'Skibsmontør',lang:'da',h:160.33,rate:179,ot:12,acct:'DK 9070 0012003400',st:'k',start:'01.04.2025',perm:'Ikke krævet (dansk)',note:'Arbejder på skibe i danske havne.'},
+ {id:'M014',n:'Grzegorz Nowak',nat:'PL',co:'J',job:'Svejser',lang:'pl',h:160.33,rate:172,ot:4,acct:'DK 5301 0003344556',st:'k',start:'03.03.2026',perm:'EU-borger, registreringsbevis til 2031',note:''},
  {id:'M005',n:'Mark Anthony Reyes',nat:'PH',co:'C',job:'Svejser',lang:'en',month:46500,acct:'Mangler',st:'s',start:'01.12.2026',perm:'Fast track, beløbsspor, til 01.12.2028',note:'Starter 01.12.2026. Kontrakt sendt via WhatsApp 26.11, ikke godkendt endnu. CPR mangler: medarbejderen skal selv møde op i International Citizen Service.',notInRun:true}];
 
 function pay(e){
  const L=[];let g;
  if(e.month){g=e.month;L.push(['month',e.month]);}else{const b=e.h*e.rate,o=e.ot*e.rate*1.5;g=b+o;L.push(['hourly',b,`${kr(e.h)} t × ${kr(e.rate)}`]);if(e.ot)L.push(['ot',o,`${e.ot} t × ${kr(e.rate*1.5)}`]);}
- const pen=e.co==='C'?Math.round(g*0.04*100)/100:0, penEr=e.co==='C'?g*0.08:0, atp=99;
+ const pen=PEN[e.co]?Math.round(g*0.04*100)/100:0, penEr=PEN[e.co]?g*0.08:0, atp=99;
  const am=Math.round((g-pen-atp)*0.08), tax0=Math.max(0,Math.round((g-pen-atp-am-4300)*0.37));
  const paye=e.no?Math.round(g*0.25):0, tax=Math.max(0,tax0-paye);
  const net=g-pen-atp-am-tax-paye;
@@ -453,7 +462,7 @@ const F=[
  {p:'LAV',c:'l',code:'DK_REFERENCEPERIODE',sev:'ADVARSEL',who:'M007',frist:'31.12.2026',lvl:'Projektleder',txt:'Mihai Ionescu har arbejdet i snit 46,2 t/uge over 4 måneder. Grænsen er 48.',ai:'To lange uger mere i december vil bringe ham over grænsen. Læg en afspadseringsuge ind i rotationsplanen.'},
  {p:'AI',c:'l',code:'AI_OBSERVATION',sev:'ADVARSEL',who:'M005',frist:'',lvl:'HR',txt:'Huslejen i boligbilaget til Mark Anthony Reyes er 5.200 kr./md., 30 % over de to andre i samme lejlighed.',ai:'Fundet af AI, ikke en regel. Det kan være korrekt (større værelse), men for filippinske medarbejdere skal huslejen svare til markedslejen. Bør ses af en person før kontrakten godkendes.'}];
 const D=[
- ['30.11','Løn for november udbetales','Danske Bank, 8 lønninger, 1 holdt tilbage','h'],
+ ['30.11','Løn for november udbetales','Danske Bank, 12 lønninger, 1 holdt tilbage','h'],
  ['30.11','Forskudstræk til norsk skattetrekkskonto','Mikkel Sørensen og Piotr Kowalczyk','s'],
  ['03.12','Seneste dag for forlængelse af Joels tilladelse','SIRI, fast track','h'],
  ['05.12','A-melding for november','Skatteetaten via Maskinporten','a'],
@@ -474,7 +483,7 @@ const hidden=new Set();let selEmp=null,chip='alle',q='';
 const ph=(t,sub,acts='')=>`${hidden.has(cur)?'':`<div class="explainer"><span>${EXPL[cur]}</span><button data-hideexp aria-label="Skjul forklaring">&times;</button></div>`}<div class="ph"><div><h2>${t}</h2><p>${sub}</p></div><div class="acts">${acts}</div></div>`;
 const ini=n=>n.split(' ').filter(Boolean).map(w=>w[0]).slice(0,2).join('').toUpperCase();
 /* ---------- DASHBOARD, KALENDER, RAPPORTER ---------- */
-Object.assign(EXPL,{dashboard:'Dashboard samler nøgletal for begge selskaber: lønsum, medarbejdere, fund fra AI-kontrollen, frister og status for integrationerne.',kalender:'Kalenderen viser lønudbetalinger, indberetninger og betalinger til myndigheder, helligdage i Danmark, Norge og Polen samt rotationer i Norge. Vælg en dag for at se detaljer.',rapporter:'Standardrapporter til løn, revision og myndigheder. Vælg en rapport, filtrér og se et udsnit. Eksport til PDF og Excel virker i det rigtige program.'});
+Object.assign(EXPL,{dashboard:'Dashboard samler nøgletal for alle fire selskaber: lønsum, medarbejdere, fund fra AI-kontrollen, frister og status for integrationerne.',kalender:'Kalenderen viser lønudbetalinger, indberetninger og betalinger til myndigheder, helligdage i Danmark, Norge og Polen samt rotationer i Norge. Vælg en dag for at se detaljer.',rapporter:'Standardrapporter til løn, revision og myndigheder. Vælg en rapport, filtrér og se et udsnit. Eksport til PDF og Excel virker i det rigtige program.'});
 const TODAY='2026-11-28';
 const KT={pay:['Udbetaling','#14532D','#DCFCE7','#2F7A35'],rep:['Indberetning og betaling','#0C4A6E','#E0F2FE','#0F76BF'],exp:['Personale og udløb','#92400E','#FEF3C7','#D97706'],rot:['Rotation Norge','#9A3412','#FFEDD5','#EA580C'],hol:['Helligdag','#334155','#E2E8F0','#64748B']};
 const EV=[
@@ -482,9 +491,9 @@ const EV=[
 ['2026-11-16','rot','Rotation starter','Mikkel Sørensen og Piotr Kowalczyk, Vestvik Verft, Haugesund'],
 ['2026-11-27','pay','Lønkørsel november beregnet','1. godkendelse givet kl. 16.42'],
 ['2026-11-29','rot','Rotation slutter','Hjemrejse til Danmark'],
-['2026-11-30','pay','Løn for november udbetales','Danske Bank, 8 lønninger, 1 holdt tilbage'],
+['2026-11-30','pay','Løn for november udbetales','Danske Bank, 12 lønninger, 1 holdt tilbage'],
 ['2026-11-30','rep','Forskudstræk til norsk skattetrekkskonto','Mikkel Sørensen og Piotr Kowalczyk'],
-['2026-12-01','exp','Mark Anthony Reyes starter','Scan Con Construction, svejser'],
+['2026-12-01','exp','Mark Anthony Reyes starter','Scan Con Construction ApS, svejser'],
 ['2026-12-03','exp','Seneste dag for forlængelse, Joel Bautista','SIRI, fast track'],
 ['2026-12-05','rep','A-melding for november','Skatteetaten via Maskinporten'],
 ['2026-12-05','exp','HMS-kort udløber, Piotr Kowalczyk','Arbeidstilsynet'],
@@ -557,11 +566,11 @@ function dashView(){
  const nat={};run.forEach(e=>nat[e.nat]=(nat[e.nat]||0)+1);
  const pr=['KRITISK','HØJ','MIDDEL','LAV','AI'],pc={KRITISK:'#DC2626','HØJ':'#EA580C',MIDDEL:'#D97706',LAV:'#64748B',AI:'#0F76BF'};
  const INT=[['LeanPoint (tid og stamdata)','a','Mangler API-nøgle'],['Danske Bank (betaling)','a','Mangler SFTP og PGP'],['Skattestyrelsen (eIndkomst)','a','Mangler SFG-aftale'],['Skatteetaten (a-melding)','a','Mangler Maskinporten'],['PensionDanmark','s','Mangler aftalenummer'],['e-conomic (bogføring)','a','Mangler adgang'],['Digital Post (lønsedler)','a','Mangler aftale'],['AI-kontrol','a','Mangler nøgle'],['Regelkontrol og revisionsspor','k','Klar']];
- return `${ph('Dashboard','November 2026 · begge selskaber','<button class="btn ghost" data-go="rapporter">Rapporter</button>')}
+ return `${ph('Dashboard','November 2026 · alle fire selskaber','<button class="btn ghost" data-go="rapporter">Rapporter</button>')}
  <div class="figs"><div><b>${kr0(gross)}</b><span>kr. bruttolønsum november</span></div><div><b>${run.length}</b><span>medarbejdere i lønkørslen</span></div><div><b>${kr0(net)}</b><span>kr. netto til udbetaling 30.11</span></div><div><b>${of.length}</b><span>åbne fund, ${of.filter(f=>f.p==='KRITISK'||f.p==='HØJ').length} haster</span></div><div><b>${soon}</b><span>frister de næste 14 dage</span></div></div>
- <div class="cols">${co('C')}${co('T')}</div>
+ <div class="cols cos">${COS.map(co).join('')}</div>
  <div class="cols">
-  <div class="panel"><h3>Bruttolønsum pr. måned</h3><p class="small mute" style="margin:4px 0 0">Begge selskaber, kr.</p><div class="vb" role="img" aria-label="Bruttolønsum fra juni til november">${hist.map((v,i)=>`<div class="vbc" title="${MONTHS[i]} 2026: ${kr0(v)} kr."><span class="vbv">${i===5||v===hmax?kr0(v/1000)+' t':''}</span><span class="vbb" style="height:${v/hmax*100}%"></span><span class="vbl">${MONTHS[i]}</span></div>`).join('')}</div></div>
+  <div class="panel"><h3>Bruttolønsum pr. måned</h3><p class="small mute" style="margin:4px 0 0">Alle selskaber, kr.</p><div class="vb" role="img" aria-label="Bruttolønsum fra juni til november">${hist.map((v,i)=>`<div class="vbc" title="${MONTHS[i]} 2026: ${kr0(v)} kr."><span class="vbv">${i===5||v===hmax?kr0(v/1000)+' t':''}</span><span class="vbb" style="height:${v/hmax*100}%"></span><span class="vbl">${MONTHS[i]}</span></div>`).join('')}</div></div>
   <div class="panel"><h3>Medarbejdere</h3><p class="small mute" style="margin:8px 0 4px">Arbejdsland</p>${bars([['Danmark',run.filter(e=>!e.no).length],['Norge',run.filter(e=>e.no).length],['Polen',0,null,'0 (intet selskab endnu)']],run.length,'#1E3A55')}<p class="small mute" style="margin:12px 0 4px">Nationalitet</p>${bars(Object.entries(nat).map(([k,v])=>[NAT[k],v]),run.length,'#1E3A55')}</div>
   <div class="panel"><h3>Fund fra AI-kontrollen</h3><p class="small mute" style="margin:8px 0 4px">Åbne fund pr. prioritet</p>${bars(pr.map(p=>[p==='AI'?'AI-observation':p[0]+p.slice(1).toLowerCase(),of.filter(f=>f.p===p).length,pc[p]]),Math.max(1,...pr.map(p=>of.filter(f=>f.p===p).length)))}<button class="btn ghost" data-go="kontrol" style="margin-top:12px">Se fund</button></div>
  </div>
@@ -585,11 +594,11 @@ function rRows(){
  if(rSel==='journal'){const h=['Medarbejder','Selskab','Brutto','Pension','ATP','AM-bidrag','A-skat','PAYE (NO)','Netto'];const r=es.map(e=>{const p=P[e.id];return [e.n,CO[e.co],k(p.g),k(-p.pen),k(-p.atp),k(-p.am),k(-p.tax),k(-p.paye),k(p.net)]});r.push(['I alt','',k(sum(es,e=>P[e.id].g)),k(-sum(es,e=>P[e.id].pen)),k(-sum(es,e=>P[e.id].atp)),k(-sum(es,e=>P[e.id].am)),k(-sum(es,e=>P[e.id].tax)),k(-sum(es,e=>P[e.id].paye)),k(sum(es,e=>P[e.id].net))]);return [h,r,2];}
  if(rSel==='lonsum'){const g={};es.forEach(e=>{const key=e.co+'|'+e.job;(g[key]=g[key]||[]).push(e)});const h=['Selskab','Afdeling (fag)','Antal','Bruttoløn','Arbejdsgiverpension','Feriegodtgørelse','Lønomkostning i alt'];const r=Object.entries(g).sort().map(([key,a])=>{const [c,j]=key.split('|'),gr=sum(a,e=>P[e.id].g),pe=sum(a,e=>P[e.id].penEr),fe=sum(a,e=>P[e.id].ferie);return [CO[c],j,a.length,kr0(gr),kr0(pe),kr0(fe),kr0(gr+pe+fe)]});const gr=sum(es,e=>P[e.id].g),pe=sum(es,e=>P[e.id].penEr),fe=sum(es,e=>P[e.id].ferie);r.push(['I alt','',es.length,kr0(gr),kr0(pe),kr0(fe),kr0(gr+pe+fe)]);return [h,r,2];}
  if(rSel==='ferie'){const a=es.filter(e=>!e.month);const h=['Medarbejder','Selskab','Feriepengeberettiget løn','Feriegodtgørelse 12,5 %','Indbetalt FerieKonto','Difference'];const r=a.map(e=>[e.n,CO[e.co],k(P[e.id].g),k(P[e.id].ferie),k(P[e.id].ferie),'<span class="pill k">0,00</span>']);r.push(['I alt','',k(sum(a,e=>P[e.id].g)),k(sum(a,e=>P[e.id].ferie)),k(sum(a,e=>P[e.id].ferie)),'0,00']);return [h,r,2,'Månedslønnede holder ferie med løn og får ferietillæg, som afregnes ved ferieårets slutning.'];}
- if(rSel==='pension'){const a=es.filter(e=>P[e.id].penEr);const h=['Medarbejder','Pensionsgrundlag','Egen andel 4 %','Arbejdsgiver 8 %','I alt','Afregnet PensionDanmark','Difference'];const r=a.map(e=>{const p=P[e.id];return [e.n,k(p.g),k(p.pen),k(p.penEr),k(p.pen+p.penEr),rPer==='nov'?'<span class="pill s">Afventer 30.11</span>':k(p.pen+p.penEr),rPer==='nov'?'':'0,00']});return [h,r,1,'Kun Scan Con Construction har pensionsordning. Aftalenummeret hos PensionDanmark mangler stadig.'];}
- if(rSel==='indb'){const L=[['10.11.2026','Skattestyrelsen','eIndkomst','Oktober 2026','Begge','k','Modtaget','SKAT-7731940'],['10.11.2026','Skattekontoen','A-skat og AM-bidrag','Oktober 2026','Begge','k','Betalt','DB-24110931'],['05.11.2026','Skatteetaten','A-melding','Oktober 2026','T','k','Godkendt','AM-2026-10-55812'],['30.10.2026','Skatteetaten','Forskudstræk til skattetrekkskonto','Oktober 2026','T','k','Betalt','KID 0071839920'],['01.10.2026','Samlet Betaling','ATP m.fl. 3. kvartal','Q3 2026','Begge','k','Betalt','SB-Q3-118204'],['30.11.2026','Skatteetaten','Forskudstræk til skattetrekkskonto','November 2026','T','s','Planlagt',''],['05.12.2026','Skatteetaten','A-melding','November 2026','T','a','Kræver Maskinporten',''],['10.12.2026','Skattestyrelsen','eIndkomst','November 2026','Begge','a','Kræver SFG-aftale','']];const h=['Dato','Myndighed','Indberetning','Periode','Selskab','Status','Kvittering'];const r=L.filter(x=>rCo==='alle'||x[4]==='Begge'||x[4]===rCo).filter(x=>rPer==='nov'||x[3].startsWith('Oktober')||x[3].startsWith('Q3')).map(x=>[x[0],x[1],x[2],x[3],x[4]==='T'?CO.T:'Begge',`<span class="pill ${x[5]}">${x[6]}</span>`,x[7]?`<code>${x[7]}</code>`:'']);return [h,r,0];}
+ if(rSel==='pension'){const a=es.filter(e=>P[e.id].penEr);const h=['Medarbejder','Pensionsgrundlag','Egen andel 4 %','Arbejdsgiver 8 %','I alt','Afregnet PensionDanmark','Difference'];const r=a.map(e=>{const p=P[e.id];return [e.n,k(p.g),k(p.pen),k(p.penEr),k(p.pen+p.penEr),rPer==='nov'?'<span class="pill s">Afventer 30.11</span>':k(p.pen+p.penEr),rPer==='nov'?'':'0,00']});return [h,r,1,'Kun Scan Con Group A/S og Scan Con Construction ApS har pensionsordning. Aftalenummeret hos PensionDanmark mangler stadig.'];}
+ if(rSel==='indb'){const L=[['10.11.2026','Skattestyrelsen','eIndkomst','Oktober 2026','Begge','k','Modtaget','SKAT-7731940'],['10.11.2026','Skattekontoen','A-skat og AM-bidrag','Oktober 2026','Begge','k','Betalt','DB-24110931'],['05.11.2026','Skatteetaten','A-melding','Oktober 2026','T','k','Godkendt','AM-2026-10-55812'],['30.10.2026','Skatteetaten','Forskudstræk til skattetrekkskonto','Oktober 2026','T','k','Betalt','KID 0071839920'],['01.10.2026','Samlet Betaling','ATP m.fl. 3. kvartal','Q3 2026','Begge','k','Betalt','SB-Q3-118204'],['30.11.2026','Skatteetaten','Forskudstræk til skattetrekkskonto','November 2026','T','s','Planlagt',''],['05.12.2026','Skatteetaten','A-melding','November 2026','T','a','Kræver Maskinporten',''],['10.12.2026','Skattestyrelsen','eIndkomst','November 2026','Begge','a','Kræver SFG-aftale','']];const h=['Dato','Myndighed','Indberetning','Periode','Selskab','Status','Kvittering'];const r=L.filter(x=>rCo==='alle'||x[4]==='Begge'||x[4]===rCo).filter(x=>rPer==='nov'||x[3].startsWith('Oktober')||x[3].startsWith('Q3')).map(x=>[x[0],x[1],x[2],x[3],x[4]==='T'?CO.T:'Alle',`<span class="pill ${x[5]}">${x[6]}</span>`,x[7]?`<code>${x[7]}</code>`:'']);return [h,r,0];}
  if(rSel==='siri'){const MIN={Elektriker:160,'VVS-montør':155,Smed:155,Svejser:155};const h=['Medarbejder','Ordning','Løn','Krav','Margin','Tilladelse til','Status'];const r=es.map(e=>{if(e.nat==='PH'){const m=e.month-46000;return [e.n,'SIRI beløbsordning',kr0(e.month)+' kr./md.','46.000 kr./md.',kr0(m)+' kr.',e.perm.match(/\d\d\.\d\d\.\d{4}/)?.[0]||'',m>=0?(e.id==='M004'?'<span class="pill h">Tilladelse udløber</span>':'<span class="pill k">Over grænsen</span>'):'<span class="pill a">Under grænsen</span>']}if(e.rate){const mn=MIN[e.job]||155,m=e.rate-mn;return [e.n,'Overenskomst (eksempelsats)',kr(e.rate)+' kr./t',kr(mn)+' kr./t',kr(m)+' kr./t',e.nat==='DK'?'Ikke krævet':'EU-borger',m>=0?'<span class="pill k">Over mindstesats</span>':'<span class="pill a">Under mindstesats</span>']}return null}).filter(Boolean);return [h,r,0,'Mindstesatserne er eksempler i demoen. I programmet hentes de fra de overenskomster, der gælder for selskabet.'];}
  if(rSel==='rev'){const L=[['28.11.2026 06.00','AI-kontrol','Kørte daglig kontrol, 9 åbne fund','Lønkørsel nov. 2026','9c41e2'],['27.11.2026 16.42','Lønchef','Godkendte lønkørsel (1 af 2)','Lønkørsel nov. 2026','b7d03a'],['27.11.2026 14.05','Løn','Beregnede lønkørsel','Lønkørsel nov. 2026','41fa9e'],['26.11.2026 10.12','HR','Sendte kontrakt via WhatsApp','Mark Anthony Reyes','e2290c'],['25.11.2026 09.31','HR','Rettede kontonummer','Tomasz Zieliński','5ab8d1'],['24.11.2026 15.20','Projektleder Norge','Registrerede rotation 14.12–23.12','Vestvik Verft','0d6c77'],['20.11.2026 11.03','Admin','Tildelte rollen Revisor','Ekstern revisor','f81b42']];const h=['Tidspunkt','Bruger','Handling','Objekt','Hash'];const r=L.filter(x=>!rQ||x[3].toLowerCase().includes(rQ.toLowerCase())).map(x=>[x[0],x[1],x[2],x[3],`<code>${x[4]}…</code>`]);return [h,r,0,'Hver linje indeholder hashen af den forrige, så ændringer bagefter kan opdages.'];}
- if(rSel==='norge'){const X={M001:['89','14.03.2027','A1 til 30.06.2027','31.08.2027','k'],M002:['76','02.04.2027','A1 til 31.03.2027','05.12.2026','h']};const a=es.filter(e=>e.no);const h=['Medarbejder','Arbejdssted','Dage i Norge 2026','183 dage nås','A1','HMS-kort udløber','PAYE nov.','Status'];const r=a.map(e=>{const x=X[e.id]||['','','','','k'];return [e.n,'Vestvik Verft, Haugesund',x[0],x[1],x[2],x[3],kr(P[e.id].paye),x[4]==='h'?'<span class="pill h">HMS-kort udløber</span>':'<span class="pill k">I orden</span>']});return [h,r,0,'Udsendelser fra Scan Con Teknikk er udlejning i Norge: norsk skat fra dag 1 og ligebehandling.'];}
+ if(rSel==='norge'){const X={M001:['89','14.03.2027','A1 til 30.06.2027','31.08.2027','k'],M002:['76','02.04.2027','A1 til 31.03.2027','05.12.2026','h']};const a=es.filter(e=>e.no);const h=['Medarbejder','Arbejdssted','Dage i Norge 2026','183 dage nås','A1','HMS-kort udløber','PAYE nov.','Status'];const r=a.map(e=>{const x=X[e.id]||['','','','','k'];return [e.n,'Vestvik Verft, Haugesund',x[0],x[1],x[2],x[3],kr(P[e.id].paye),x[4]==='h'?'<span class="pill h">HMS-kort udløber</span>':'<span class="pill k">I orden</span>']});return [h,r,0,'Udsendelser fra Scan Con Teknik ApS er udlejning i Norge: norsk skat fra dag 1 og ligebehandling.'];}
 }
 function repView(){
  const R=RP.find(r=>r.id===rSel),[h,rows,tot,note]=rRows();
@@ -597,7 +606,7 @@ function repView(){
  <div class="rp"><div class="glist">${RP.map(r=>`<button class="gi${r.id===rSel?' on':''}" data-rep="${r.id}" aria-pressed="${r.id===rSel}"><span class="gd o" aria-hidden="true" style="background:${r.id===rSel?'var(--lp-accent-strong)':''}">&#9638;</span><span><b>${r.t}</b><span class="small mute">${r.d}</span></span><span aria-hidden="true">&#8250;</span></button>`).join('')}</div>
  <div class="scard" style="display:flex;flex-direction:column;gap:12px"><div class="row"><div><h3>${R.t}</h3><p class="small mute" style="margin:2px 0 0">${R.d}</p></div><div class="ph"><div class="acts"><button class="btn out" data-exp="PDF">Eksporter PDF</button><button class="btn out" data-exp="Excel">Eksporter Excel</button></div></div></div>
  ${rMsg?`<div class="note" style="margin:0">${rMsg}</div>`:''}
- <div class="toolbar"><label class="small">Selskab <select class="rin" style="width:auto;text-align:left" data-rco><option value="alle"${rCo==='alle'?' selected':''}>Begge selskaber</option><option value="C"${rCo==='C'?' selected':''}>${CO.C}</option><option value="T"${rCo==='T'?' selected':''}>${CO.T}</option></select></label>
+ <div class="toolbar"><label class="small">Selskab <select class="rin" style="width:auto;text-align:left" data-rco><option value="alle"${rCo==='alle'?' selected':''}>Alle selskaber</option>${COS.map(c=>`<option value="${c}"${rCo===c?' selected':''}>${CO[c]}</option>`).join('')}</select></label>
  <label class="small">Periode <select class="rin" style="width:auto;text-align:left" data-rper><option value="nov"${rPer==='nov'?' selected':''}>November 2026</option><option value="okt"${rPer==='okt'?' selected':''}>Oktober 2026</option></select></label>
  <input id="rpq" type="search" placeholder="Søg" value="${esc(rQ)}" aria-label="Søg i rapporten"></div>
  <div class="scroll"><table><thead><tr>${h.map((x,i)=>`<th${i>=tot&&tot?' class="num"':''}>${x}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map((r,ri)=>`<tr${tot&&ri===rows.length-1&&r[0]==='I alt'?' style="font-weight:700;border-top:2px solid var(--ink)"':''}>${r.map((c,i)=>`<td${i>=tot&&tot?' class="num"':''}>${c}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${h.length}" class="mute">Ingen rækker med de valgte filtre.</td></tr>`}</tbody></table></div>
@@ -639,7 +648,7 @@ function boligView(){
 }
 XV.bolig=boligView;
 /* ---------- BOGFØRINGSKLADDE ---------- */
-let kCo='C';
+let kCo='G',lCo='alle';
 function kladde(co){
  const es=inRun.filter(e=>e.co===co),s=k=>Math.round(es.reduce((a,e)=>a+P[e.id][k],0)*100)/100,n=es.length;
  const L=[['2210','Lønudgift (bruttoløn)','Bruttoløn',s('g'),0],['2240','Arbejdsgiverbidrag','ATP, arbejdsgiverandel',198*n,0],['2245','Pension (udgift)','Pension, arbejdsgiverandel 8 %',s('penEr'),0],['2250','Feriepenge og SH (udgift)','Feriegodtgørelse 12,5 %',s('ferie'),0],
@@ -652,7 +661,7 @@ function kladdeHtml(){
  if(run.status==='BEREGNET')return `<div class="panel"><div class="row"><h3>Bogføringskladde</h3><span class="pill l">Dannes efter godkendelse</span></div><p class="small mute" style="margin:8px 0 0">Når lønkørslen er godkendt af to personer, dannes en bogføringskladde pr. selskab som PDF og CSV til bogholderiet. Dinero er ikke sat op endnu.</p></div>`;
  const k=kladde(kCo),ok=Math.abs(k.d-k.c)<0.005;
  return `<div class="panel" id="kladde"><div class="row"><div><h3>Bogføringskladde ${k.bilag}</h3><p class="small mute" style="margin:2px 0 0">${CO[kCo]} · bilagsdato 30.11.2026 · ${k.n} medarbejdere · godkendt af lønchef og direktør</p></div><div class="acts" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn out" data-kpdf>Vis PDF</button><button class="btn out" data-kcsv>Hent CSV</button></div></div>
- <div class="toolbar" style="margin:12px 0"><span class="chips">${['C','T'].map(c=>`<button class="chip" data-kco="${c}" aria-pressed="${c===kCo}">${CO[c]}</button>`).join('')}</span>${ok?'<span class="pill k">Balancerer</span>':'<span class="pill a">Balancerer ikke</span>'}<span class="pill s">Manuel kladde: Dinero er ikke sat op</span></div>
+ <div class="toolbar" style="margin:12px 0"><span class="chips">${COS.map(c=>`<button class="chip" data-kco="${c}" aria-pressed="${c===kCo}">${CO[c]}</button>`).join('')}</span>${ok?'<span class="pill k">Balancerer</span>':'<span class="pill a">Balancerer ikke</span>'}<span class="pill s">Manuel kladde: Dinero er ikke sat op</span></div>
  <div class="scroll">${kTable(k)}</div>
  <p class="small mute" style="margin:10px 0 0">Kladden gives til bogholderiet, som bogfører den manuelt. Når Dinero er sat op under Opsætning → Bogføring, sendes det samme bilag automatisk som kladde i Dinero. Kontonumrene er standardkonti og bør erstattes med bogholderiets egne.</p></div>`;
 }
@@ -679,7 +688,7 @@ function views(p){
   <div class="panel"><h3>Resumé fra AI-kontrollen</h3><p style="margin-top:8px">Lønkørslen for november er beregnet og mangler én godkendelse før mandag. Én løn er holdt tilbage på grund af et ugyldigt kontonummer, og den skal rettes i dag. To tilladelser udløber inden for to uger: Joel Bautistas opholds- og arbejdstilladelse og Piotr Kowalczyks HMS-kort i Norge. Resten er frister i december, som programmet selv indberetter.</p><button class="btn" data-go="kontrol">Se alle fund</button></div>
   <div><div class="row" style="margin-bottom:8px"><h3>Næste frister</h3><button class="btn ghost" data-go="frister">Alle frister</button></div>${D.slice(0,4).map(d=>`<div class="dl"><span class="date">${d[0]}</span><div><b>${d[1]}</b><div class="small mute">${d[2]}</div></div><span class="pill ${d[3]}">${d[3]==='a'?'Automatisk, kræver adgang':d[3]==='h'?'Haster':d[3]==='s'?'Planlagt':'Senere'}</span></div>`).join('')}</div>`;}
  if(p==='medarbejdere'){
-  const CH=[['alle','Alle'],['C','Construction'],['T','Teknikk'],['no','Norge'],['fund','Med fund']];
+  const CH=[['alle','Alle'],['G','Group'],['C','Construction'],['T','Teknik'],['J','Job2Sea'],['no','Norge'],['fund','Med fund']];
   const list=E.filter(e=>(chip==='alle'||e.co===chip||(chip==='no'&&e.no)||(chip==='fund'&&F.some(f=>f.who===e.id)))&&(!q||(e.n+' '+e.job+' '+NAT[e.nat]).toLowerCase().includes(q.toLowerCase())));
   const d=selEmp&&E.find(x=>x.id===selEmp);
   return `${ph('Medarbejdere','Oversigt over medarbejdere med løndata','<button class="btn ghost" data-go="medarbejdere">Opdater</button><button class="btn out" type="button">Massehandlinger &#9662;</button>')}
@@ -687,14 +696,16 @@ function views(p){
   <div class="tp ${d?'open':''}">${d?details(d):''}<div class="scroll" style="border-radius:12px"><table class="stack"><thead><tr><th></th><th>Profil</th><th>Nr.</th><th>Navn</th><th>Nationalitet</th><th>Selskab</th><th>Stilling</th><th>Status</th></tr></thead><tbody>${list.map(e=>`<tr class="click ${selEmp===e.id?'sel':''}" data-emp="${e.id}"><td data-l=""><span class="exp">&#8250;</span></td><td data-l="Profil"><span class="tav">${ini(e.n)}</span></td><td data-l="Nr.">${e.id.replace('M','20')}</td><td data-l="Navn"><span class="lnk">${e.n}</span></td><td data-l="Nationalitet">${NAT[e.nat]}</td><td data-l="Selskab">${CO[e.co].replace('Scan Con ','')}</td><td data-l="Stilling">${e.job}${e.no?' <span class="pill s">Norge</span>':''}</td><td data-l="Status">${stPill(e.st)}</td></tr>`).join('')||'<tr><td colspan="8">Ingen medarbejdere matcher søgningen.</td></tr>'}</tbody></table><div class="tfoot"><span>Viser ${list.length} af ${E.length} medarbejdere</span><span>Side 1</span></div></div></div>`;}
  if(p==='loen'){
   const S=['KLADDE','BEREGNET','GODKENDT','UDBETALT'],i=S.indexOf(run.status);
-  const rows=inRun.map(e=>{const r=P[e.id];return `<tr class="click" data-slip="${e.id}"><td data-l="Medarbejder"><b>${e.n}</b>${e.no?' <span class="pill s">Norge</span>':''}</td><td data-l="Brutto" class="num">${kr(r.g)}</td><td data-l="Skat og bidrag" class="num">${kr(r.am+r.tax+r.paye+r.atp)}</td><td data-l="Pension" class="num">${kr(r.pen)}</td><td data-l="Netto" class="num"><b>${kr(r.net)}</b></td><td data-l="Betaling">${e.held?'<span class="pill a">Holdt tilbage</span>':e.nat==='PL'&&e.no?'<span class="pill k">PLN</span>':'<span class="pill k">Klar</span>'}</td></tr>`;}).join('');
-  const sum=k=>inRun.reduce((s,e)=>s+P[e.id][k],0);
+  const LRUN=inRun.filter(e=>lCo==='alle'||e.co===lCo);
+  const rows=LRUN.map(e=>{const r=P[e.id];return `<tr class="click" data-slip="${e.id}"><td data-l="Medarbejder"><b>${e.n}</b>${e.no?' <span class="pill s">Norge</span>':''}</td><td data-l="Brutto" class="num">${kr(r.g)}</td><td data-l="Skat og bidrag" class="num">${kr(r.am+r.tax+r.paye+r.atp)}</td><td data-l="Pension" class="num">${kr(r.pen)}</td><td data-l="Netto" class="num"><b>${kr(r.net)}</b></td><td data-l="Betaling">${e.held?'<span class="pill a">Holdt tilbage</span>':e.nat==='PL'&&e.no?'<span class="pill k">PLN</span>':'<span class="pill k">Klar</span>'}</td></tr>`;}).join('');
+  const sum=k=>LRUN.reduce((s,e)=>s+P[e.id][k],0);
   const btn=run.status==='BEREGNET'?`<button class="btn" id="approve">Godkend som 2. godkender</button>`:run.status==='GODKENDT'&&run.bank<2?`<button class="btn" id="bank">Godkend betalingsfil (${run.bank}/2)</button>`:run.status==='UDBETALT'?`<span class="pill k">Sendt til Danske Bank (simuleret)</span>`:'';
   return `${ph('Lønkørsel november 2026','Udbetaling mandag 30.11.2026 · '+inRun.length+' medarbejdere',btn)}
+  <div class="toolbar"><span class="small mute">Selskab</span><span class="chips">${[['alle','Alle selskaber'],...COS.map(c=>[c,CO[c]])].map(([c,l])=>`<button class="chip" data-lco="${c}" aria-pressed="${c===lCo}">${l}${c==='alle'?'':' ('+inRun.filter(e=>e.co===c).length+')'}</button>`).join('')}</span></div>
   <div class="steps">${S.map((s,j)=>`<span class="${j===i?'on':j<i?'done':''}">${j<i?'✓ ':''}${s}</span>`).join('')}</div>
   <p class="small mute" style="margin:0">Godkendelser: ${run.appr}/2${run.appr>=1?' (lønchef 27.11 kl. 16.42':''}${run.appr>=2?', direktør i dag)':')'}. Klik på en række for at se lønsedlen. Mark Anthony Reyes starter 01.12 og er ikke med.</p>
-  <div class="scroll"><table class="stack"><thead><tr><th>Medarbejder</th><th class="num">Brutto</th><th class="num">Skat og bidrag</th><th class="num">Pension</th><th class="num">Netto</th><th>Betaling</th></tr></thead><tbody>${rows}<tr><td data-l=""><b>I alt (DKK)</b></td><td data-l="Brutto" class="num"><b>${kr(sum('g'))}</b></td><td data-l="Skat og bidrag" class="num"><b>${kr(sum('am')+sum('tax')+sum('paye')+sum('atp'))}</b></td><td data-l="Pension" class="num"><b>${kr(sum('pen'))}</b></td><td data-l="Netto" class="num"><b>${kr(sum('net'))}</b></td><td></td></tr></tbody></table></div>
-  ${run.status!=='BEREGNET'?`<div class="panel"><h3>Betalingsfiler til Danske Bank</h3><p class="small" style="margin-top:8px">Lønbatch DKK: 7 lønninger · Lønbatch PLN: 1 løn (Piotr Kowalczyk, sendes 2 bankdage før) · Holdt tilbage: Tomasz Zieliński (BANKKONTO_UGYLDIG) · Skat og bidrag går i separate batcher på fristerne. Godkendelsen gælder et SHA-256-hash af filens indhold.</p></div>`:''}${kladdeHtml()}`;}
+  <div class="scroll"><table class="stack"><thead><tr><th>Medarbejder</th><th class="num">Brutto</th><th class="num">Skat og bidrag</th><th class="num">Pension</th><th class="num">Netto</th><th>Betaling</th></tr></thead><tbody>${rows}<tr><td data-l=""><b>I alt${lCo==='alle'?'':' '+CO[lCo]} (DKK)</b></td><td data-l="Brutto" class="num"><b>${kr(sum('g'))}</b></td><td data-l="Skat og bidrag" class="num"><b>${kr(sum('am')+sum('tax')+sum('paye')+sum('atp'))}</b></td><td data-l="Pension" class="num"><b>${kr(sum('pen'))}</b></td><td data-l="Netto" class="num"><b>${kr(sum('net'))}</b></td><td></td></tr></tbody></table></div>
+  ${run.status!=='BEREGNET'?`<div class="panel"><h3>Betalingsfiler til Danske Bank</h3><p class="small" style="margin-top:8px">Lønbatch DKK: ${inRun.filter(e=>!e.held&&!(e.nat==='PL'&&e.no)).length} lønninger · Lønbatch PLN: 1 løn (Piotr Kowalczyk, sendes 2 bankdage før) · Holdt tilbage: Tomasz Zieliński (BANKKONTO_UGYLDIG) · Skat og bidrag går i separate batcher på fristerne. Godkendelsen gælder et SHA-256-hash af filens indhold.</p></div>`:''}${kladdeHtml()}`;}
  if(p==='kontrol'){
   return `${ph('Kontrol',open().length+' åbne fund, sorteret efter konsekvens og frist')}
   ${F.map(f=>{const k=f.code+f.who,e=E.find(x=>x.id===f.who);return `<div class="find ${acked.has(k)?'ack':''} ${f.c}" style="--c:var(--${f.c==='a'?'claret':f.c==='h'?'orange':f.c==='s'?'ochre':'mute'})"><div class="top"><span class="pill ${f.c}">${f.p==='AI'?'AI-observation':f.p}</span><code>${f.code}</code><span class="small mute">${f.sev}${f.frist?' · frist '+f.frist:''} · ${f.lvl}</span></div><div><b>${e?e.n+': ':''}</b>${f.txt}</div><div class="ai-t"><b>Claude:</b> ${f.ai}</div><div class="row" style="justify-content:flex-start"><button class="btn ghost" data-ack="${k}">${acked.has(k)?'Kvitteret':'Kvittér'}</button>${f.sev==='ADVARSEL'&&!acked.has(k)?`<button class="btn ghost" data-ack="${k}">Udsæt med begrundelse</button>`:''}</div></div>`;}).join('')}
@@ -706,14 +717,19 @@ function views(p){
 /* ---------- OPSÆTNING ---------- */
 const VAL={};const SEC={};
 const G=[
- {id:'co_C',page:'selskaber',t:'Scan Con Construction',d:'Selskabsdata til lønseddel, eIndkomst og pension',target:'src/payrun/companies.ts',f:[
+ {id:'co_G',page:'selskaber',t:'Scan Con Group A/S',d:'Moderselskab med ledelse, økonomi og HR',target:'src/payrun/companies.ts',f:[
+  ['G_cvr','CVR-nr.','profile.registrationNumber',{req:1,ph:'8 cifre'}],['G_se','SE-nr.','dk.seNumber',{req:1,ph:'8 cifre'}],['G_pnr','P-nr. (standard)','dk.defaultPNumber',{ph:'10 cifre'}],
+  ['G_ok','Overenskomst','profile.agreementIds',{type:'select',o:['Ingen overenskomst','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst'],v:'Ingen overenskomst'}],
+  ['G_pen','Pensionsselskab','profile.pensionProvider.name',{v:'PensionDanmark'}],['G_penno','Pensionsaftalenummer','profile.pensionProvider.agreementNumber',{req:1}],
+  ['G_barsel','Barselsfond','dk.barselFund',{type:'select',o:['DA Barsel','Barsel.dk'],v:'DA Barsel'}]]},
+ {id:'co_C',page:'selskaber',t:'Scan Con Construction ApS',d:'Selskabsdata til lønseddel, eIndkomst og pension',target:'src/payrun/companies.ts',f:[
   ['C_cvr','CVR-nr.','profile.registrationNumber',{req:1,ph:'8 cifre'}],['C_se','SE-nr.','dk.seNumber',{req:1,ph:'8 cifre'}],['C_pnr','P-nr. (standard)','dk.defaultPNumber',{ph:'10 cifre'}],
   ['C_size','Virksomhedsstørrelse','dk.size',{type:'select',o:['Små/mellemstore (frist den 10.)','Store (sidste bankdag)'],v:'Små/mellemstore (frist den 10.)'}],
   ['C_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst','Ingen overenskomst']}],
   ['C_pen','Pensionsselskab','profile.pensionProvider.name',{v:'PensionDanmark'}],['C_penno','Pensionsaftalenummer','profile.pensionProvider.agreementNumber',{req:1}],
   ['C_barsel','Barselsfond','dk.barselFund',{type:'select',o:['DA Barsel','Barsel.dk'],v:'DA Barsel'}],['C_ferie','Feriegodtgørelse for timelønnede','dk.hourlyHolidayScheme',{type:'select',o:['FerieKonto','Feriekasse'],v:'FerieKonto'}],
   ['C_no','Norge','posting.ts SCAN_CON_NORWAY_ENTITIES',{type:'select',o:['Udsendelse (egne opgaver)','Bemanningsforetak (udlejning)'],v:'Udsendelse (egne opgaver)'}]]},
- {id:'co_T',page:'selskaber',t:'Scan Con Teknikk',d:'Uden pensionsordning, bemanningsforetak i Norge',target:'src/payrun/companies.ts',f:[
+ {id:'co_T',page:'selskaber',t:'Scan Con Teknik ApS',d:'Uden pensionsordning, bemanningsforetak i Norge',target:'src/payrun/companies.ts',f:[
   ['T_cvr','CVR-nr.','profile.registrationNumber',{req:1,ph:'8 cifre'}],['T_se','SE-nr.','dk.seNumber',{req:1,ph:'8 cifre'}],['T_pnr','P-nr. (standard)','dk.defaultPNumber',{ph:'10 cifre'}],
   ['T_size','Virksomhedsstørrelse','dk.size',{type:'select',o:['Små/mellemstore (frist den 10.)','Store (sidste bankdag)'],v:'Små/mellemstore (frist den 10.)'}],
   ['T_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst','Ingen overenskomst'],hint:'Vælges en overenskomst med pension, beregnes pension alligevel, og lønkørslen giver FEJL indtil der er en ordning.'}],
@@ -721,6 +737,11 @@ const G=[
   ['T_barsel','Barselsfond','dk.barselFund',{type:'select',o:['DA Barsel','Barsel.dk'],v:'Barsel.dk'}],['T_ferie','Feriegodtgørelse for timelønnede','dk.hourlyHolidayScheme',{type:'select',o:['FerieKonto','Feriekasse'],v:'FerieKonto'}],
   ['T_no','Norge','posting.ts SCAN_CON_NORWAY_ENTITIES',{type:'select',o:['Bemanningsforetak (udlejning)','Udsendelse (egne opgaver)'],v:'Bemanningsforetak (udlejning)'}],
   ['T_noorg','Norsk organisationsnummer','reporting/no NoEmployerConfig.opplysningspliktigOrgnr',{req:1,ph:'9 cifre'}]]},
+ {id:'co_J',page:'selskaber',t:'Job2Sea ApS',d:'Montører og svejsere til skibe, uden pensionsordning',target:'src/payrun/companies.ts',f:[
+  ['J_cvr','CVR-nr.','profile.registrationNumber',{req:1,ph:'8 cifre'}],['J_se','SE-nr.','dk.seNumber',{req:1,ph:'8 cifre'}],['J_pnr','P-nr. (standard)','dk.defaultPNumber',{ph:'10 cifre'}],
+  ['J_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst','Ingen overenskomst']}],
+  ['J_pen','Pensionsordning','profile.features',{type:'select',o:['Ingen ordning','PensionDanmark','Industriens Pension'],v:'Ingen ordning'}],
+  ['J_barsel','Barselsfond','dk.barselFund',{type:'select',o:['DA Barsel','Barsel.dk'],v:'Barsel.dk'}],['J_ferie','Feriegodtgørelse for timelønnede','dk.hourlyHolidayScheme',{type:'select',o:['FerieKonto','Feriekasse'],v:'FerieKonto'}]]},
  {id:'lp',page:'integrationer',t:'LeanPoint',d:'Stamdata for alle medarbejdere',target:'Miljøvariabler (docs/leanpoint-api.md)',f:[
   ['lp_url','Adresse','LEANPOINT_BASE_URL',{req:1,v:'https://uat.scwd.dk'}],['lp_path','Sti til medarbejdere','LEANPOINT_EMPLOYEES_PATH',{v:'/api/employees',hint:'Standardværdien er et gæt, indtil LeanPoints API-dokumentation foreligger.'}],
   ['lp_auth','Login-metode','LEANPOINT_API_KEY / TOKEN / USERNAME / CLIENT_ID',{type:'select',o:['API-nøgle','Fast token','Brugernavn og adgangskode','OAuth2 client credentials'],v:'API-nøgle'}],
@@ -872,6 +893,7 @@ $('#page').addEventListener('click',e=>{const t=e.target;
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset.lr!==undefined){const r=LR[+t.dataset.lr],v=Number(String(t.value).replace(/\./g,'').replace(',','.'))||0;r[t.dataset.k]=v;r.appr='';r.pend='Ændret af Lønchef 28.11.2026';bMsg='';const y=window.scrollY;show('bolig');window.scrollTo(0,y);}});
 $('#page').addEventListener('click',e=>{const t=e.target;
+ const lc=t.closest('[data-lco]');if(lc){lCo=lc.dataset.lco;if(lCo!=='alle')kCo=lCo;const y=window.scrollY;show('loen');window.scrollTo(0,y);return;}
  const c=t.closest('[data-kco]');if(c){kCo=c.dataset.kco;const y=window.scrollY;show('loen');window.scrollTo(0,y);return;}
  if(t.closest('[data-kcsv]'))return kCsv();
  if(t.closest('[data-kpdf]'))return kPdf();
@@ -888,7 +910,7 @@ function details(e){
  return `<aside class="details" aria-label="Medarbejderdetaljer"><div class="dh"><span>Medarbejderdetaljer</span><button class="btn ghost" data-closedet style="min-height:32px;padding:2px 10px" aria-label="Luk detaljer">&times;</button></div>
  <div class="who2"><span class="av">${ini(e.n)}</span><div><b style="color:var(--head)">${e.n}</b><div class="small mute">${e.job}</div>${stPill(e.st)}</div></div>
  <div class="card"><h4>Stamdata <span class="lock">fra LeanPoint</span></h4><dl class="kv"><dt>Nr.</dt><dd>${e.id.replace('M','20')}</dd><dt>Nationalitet</dt><dd>${NAT[e.nat]}</dd><dt>Selskab</dt><dd>${CO[e.co].replace('Scan Con ','')}</dd><dt>Ansat</dt><dd>${e.start}</dd><dt>Arbejder i</dt><dd>${e.no?'Norge, Haugesund':'Danmark'}</dd></dl></div>
- <div class="card"><h4>Løndata</h4><dl class="kv"><dt>Løn</dt><dd>${e.month?kr(e.month)+' kr./md.':kr(e.rate)+' kr./t'}</dd><dt>Pension</dt><dd>${e.co==='C'?'4 % + 8 %':'Ingen ordning'}</dd><dt>Konto</dt><dd style="overflow-wrap:anywhere">${e.acct}</dd><dt>Tilladelse</dt><dd>${e.perm}</dd></dl></div>
+ <div class="card"><h4>Løndata</h4><dl class="kv"><dt>Løn</dt><dd>${e.month?kr(e.month)+' kr./md.':kr(e.rate)+' kr./t'}</dd><dt>Pension</dt><dd>${PEN[e.co]?'4 % + 8 %':'Ingen ordning'}</dd><dt>Konto</dt><dd style="overflow-wrap:anywhere">${e.acct}</dd><dt>Tilladelse</dt><dd>${e.perm}</dd></dl></div>
  ${e.note?`<p class="small" style="margin:0">${e.note}</p>`:''}
  ${fs.length?`<div class="card"><h4>Åbne fund</h4>${fs.map(f=>`<p class="small" style="margin:6px 0 0"><span class="pill ${f.c}">${f.p==='AI'?'AI':f.p}</span> ${f.txt}</p>`).join('')}</div>`:''}
  ${e.notInRun?'<p class="small mute" style="margin:0">Starter 01.12 og er ikke med i novemberlønnen.</p>':`<button class="btn" data-openslip="${e.id}">Se lønseddel for november</button>`}
