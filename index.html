@@ -292,13 +292,13 @@ tr.sel .exp{background:var(--lp-accent-strong);border-color:var(--lp-accent-stro
    <h2>De fire selskaber kører med hver sin regelprofil</h2>
    <div class="cols">
     <div class="panel co"><h3>Scan Con Group A/S</h3>
-     <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>AP Pension (timelønnede) og Danica Pension (funktionærer), aftalenumre mangler</dd><dt>Overenskomst</dt><dd>TEKNIQ</dd><dt>Barsel</dt><dd>DA Barsel</dd><dt>Hvem</dt><dd>Moderselskab: ledelse, økonomi og HR.</dd><dt>Mangler</dt><dd>CVR, SE-nr. og pensionsaftalenumre</dd></dl></div>
+     <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>AP Pension (timelønnede) og Danica Pension (funktionærer), aftalenumre mangler</dd><dt>Overenskomst</dt><dd>TEKNIQ Industri/VVS</dd><dt>Barsel</dt><dd>DA Barsel</dd><dt>Hvem</dt><dd>Moderselskab: ledelse, økonomi og HR.</dd><dt>Mangler</dt><dd>CVR, SE-nr. og pensionsaftalenumre</dd></dl></div>
     <div class="panel co"><h3>Scan Con Construction ApS</h3>
      <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>AP Pension (timelønnede) og Danica Pension (funktionærer), aftalenumre mangler</dd><dt>Barsel</dt><dd>DA Barsel</dd><dt>Hvem</dt><dd>Filippinske medarbejdere ansættes her. Egne opgaver i Norge som udsendelse.</dd><dt>Norge</dt><dd>Norsk filial (NUF), org.nr. 935 962 757, Ulsteinvik</dd><dt>Mangler</dt><dd>CVR, SE-nr. og overenskomst</dd></dl></div>
     <div class="panel co"><h3>Scan Con Teknik ApS</h3>
      <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>Ingen ordning. Bliver selskabet bundet af en overenskomst med pension, stopper lønkørslen med en FEJL.</dd><dt>Barsel</dt><dd>Barsel.dk</dd><dt>Hvem</dt><dd>Registreret bemanningsforetak i Norge: udsendelser er udlejning med norsk skat fra dag 1 og ligebehandling.</dd><dt>Norge</dt><dd>Norsk filial (NUF), org.nr. 815 880 382</dd><dt>Mangler</dt><dd>CVR, SE-nr. og overenskomst</dd></dl></div>
     <div class="panel co"><h3>Job2Sea ApS</h3>
-     <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>AP Pension (timelønnede) og Danica Pension (funktionærer), aftalenumre mangler</dd><dt>Overenskomst</dt><dd>TEKNIQ</dd><dt>Barsel</dt><dd>Barsel.dk</dd><dt>Hvem</dt><dd>Montører og svejsere til skibe i danske havne.</dd><dt>Mangler</dt><dd>CVR, SE-nr. og pensionsaftalenumre</dd></dl></div>
+     <dl><dt>Land</dt><dd>Danmark, DKK</dd><dt>Pension</dt><dd>AP Pension (timelønnede) og Danica Pension (funktionærer), aftalenumre mangler</dd><dt>Overenskomst</dt><dd>TEKNIQ Industri/VVS</dd><dt>Barsel</dt><dd>Barsel.dk</dd><dt>Hvem</dt><dd>Montører og svejsere til skibe i danske havne.</dd><dt>Mangler</dt><dd>CVR, SE-nr. og pensionsaftalenumre</dd></dl></div>
    </div>
    <p class="small mute" style="margin-top:12px">Polsk ansættelse (ZUS, PIT, PPK, umowa o pracę) er bygget, men der er ikke oprettet et polsk selskab i programmet endnu. I dag behandles polske medarbejdere som ansat i et af de danske selskaber.</p>
   </div>
@@ -719,7 +719,7 @@ const VAL={};const SEC={};
 const G=[
  {id:'co_G',page:'selskaber',t:'Scan Con Group A/S',d:'Moderselskab med ledelse, økonomi og HR',target:'src/payrun/companies.ts',f:[
   ['G_cvr','CVR-nr.','profile.registrationNumber',{req:1,ph:'8 cifre'}],['G_se','SE-nr.','dk.seNumber',{req:1,ph:'8 cifre'}],['G_pnr','P-nr. (standard)','dk.defaultPNumber',{ph:'10 cifre'}],
-  ['G_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst'],v:'TEKNIQ'}],
+  ['G_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst'],v:'TEKNIQ Industri/VVS'}],
   ['G_penap','Pension, timelønnede','profile.pensionProviders.hourly',{v:'AP Pension'}],['G_penapno','Aftalenummer AP Pension','profile.pensionProviders.hourly.agreementNumber',{req:1}],['G_penda','Pension, funktionærer','profile.pensionProviders.salaried',{v:'Danica Pension'}],['G_pendano','Aftalenummer Danica Pension','profile.pensionProviders.salaried.agreementNumber',{req:1}],
   ['G_barsel','Barselsfond','dk.barselFund',{type:'select',o:['DA Barsel','Barsel.dk'],v:'DA Barsel'}]]},
  {id:'co_C',page:'selskaber',t:'Scan Con Construction ApS',d:'Selskabsdata til lønseddel, eIndkomst og pension',target:'src/payrun/companies.ts',f:[
@@ -739,7 +739,7 @@ const G=[
   ['T_noorg','Norsk organisationsnummer (NUF)','reporting/no NoEmployerConfig.opplysningspliktigOrgnr',{req:1,ph:'9 cifre',v:'815 880 382',hint:'Det danske selskabs norske filial (NUF) i Enhetsregisteret. Det er samme selskab, men nummeret bruges i a-meldingen og over for Skatteetaten ved arbejde i Norge.'}]]},
  {id:'co_J',page:'selskaber',t:'Job2Sea ApS',d:'Montører og svejsere til skibe, med overenskomst og pension',target:'src/payrun/companies.ts',f:[
   ['J_cvr','CVR-nr.','profile.registrationNumber',{req:1,ph:'8 cifre'}],['J_se','SE-nr.','dk.seNumber',{req:1,ph:'8 cifre'}],['J_pnr','P-nr. (standard)','dk.defaultPNumber',{ph:'10 cifre'}],
-  ['J_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst'],v:'TEKNIQ'}],
+  ['J_ok','Overenskomst','profile.agreementIds',{req:1,type:'select',o:['','TEKNIQ El','TEKNIQ Industri/VVS','Industriens Overenskomst'],v:'TEKNIQ Industri/VVS'}],
   ['J_penap','Pension, timelønnede','profile.pensionProviders.hourly',{v:'AP Pension'}],['J_penapno','Aftalenummer AP Pension','profile.pensionProviders.hourly.agreementNumber',{req:1}],['J_penda','Pension, funktionærer','profile.pensionProviders.salaried',{v:'Danica Pension'}],['J_pendano','Aftalenummer Danica Pension','profile.pensionProviders.salaried.agreementNumber',{req:1}],
   ['J_barsel','Barselsfond','dk.barselFund',{type:'select',o:['DA Barsel','Barsel.dk'],v:'Barsel.dk'}],['J_ferie','Feriegodtgørelse for timelønnede','dk.hourlyHolidayScheme',{type:'select',o:['FerieKonto','Feriekasse'],v:'FerieKonto'}]]},
  {id:'lp',page:'integrationer',t:'LeanPoint',d:'Stamdata for alle medarbejdere',target:'Miljøvariabler (docs/leanpoint-api.md)',f:[
